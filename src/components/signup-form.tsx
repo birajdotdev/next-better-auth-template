@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { revalidateLogic, useForm } from "@tanstack/react-form"
+import { z } from "zod"
 
 import { signUp } from "@/lib/auth/client"
 import { Button } from "@/components/ui/button"
@@ -23,44 +25,51 @@ import { Input } from "@/components/ui/input"
 
 const MIN_PASSWORD_LENGTH = 8
 
+const signupSchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter your name."),
+    email: z.email("Enter a valid email address."),
+    password: z
+      .string()
+      .min(
+        MIN_PASSWORD_LENGTH,
+        `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+      ),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  })
+
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const router = useRouter()
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const [serverError, setServerError] = useState<string | null>(null)
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const password = String(form.get("password"))
+  const form = useForm({
+    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+    // Validate on submit, then re-validate on every change.
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: signupSchema },
+    onSubmit: async ({ value }) => {
+      setServerError(null)
 
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
-      return
-    }
-    if (password !== form.get("confirm-password")) {
-      setError("Passwords do not match.")
-      return
-    }
+      // Email verification is off, so sign-up also signs the user in.
+      const { error } = await signUp.email({
+        name: value.name.trim(),
+        email: value.email,
+        password: value.password,
+      })
 
-    setError(null)
-    setPending(true)
+      if (error) {
+        setServerError(error.message ?? "Could not create your account.")
+        return
+      }
 
-    // Email verification is off, so sign-up also signs the user in.
-    const { error } = await signUp.email({
-      name: String(form.get("name")),
-      email: String(form.get("email")),
-      password,
-    })
-
-    if (error) {
-      setError(error.message ?? "Could not create your account.")
-      setPending(false)
-      return
-    }
-
-    router.push("/dashboard")
-    router.refresh()
-  }
+      router.push("/dashboard")
+      router.refresh()
+    },
+  })
 
   return (
     <Card {...props}>
@@ -71,67 +80,137 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit}>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            form.handleSubmit()
+          }}
+        >
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="name">Full Name</FieldLabel>
-              <Input
-                id="name"
-                name="name"
-                type="text"
-                placeholder="John Doe"
-                autoComplete="name"
-                required
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="m@example.com"
-                required
-              />
-              <FieldDescription>
-                We&apos;ll use this to contact you. We will not share your email
-                with anyone else.
-              </FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                minLength={MIN_PASSWORD_LENGTH}
-                required
-              />
-              <FieldDescription>
-                Must be at least 8 characters long.
-              </FieldDescription>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="confirm-password">
-                Confirm Password
-              </FieldLabel>
-              <Input
-                id="confirm-password"
-                name="confirm-password"
-                type="password"
-                autoComplete="new-password"
-                required
-              />
-              <FieldDescription>Please confirm your password.</FieldDescription>
-            </Field>
-            {error && <FieldError>{error}</FieldError>}
+            <form.Field name="name">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>Full Name</FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="text"
+                      placeholder="John Doe"
+                      autoComplete="name"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                    />
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
+            <form.Field name="email">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="email"
+                      autoComplete="email"
+                      placeholder="m@example.com"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                    />
+                    {isInvalid ? (
+                      <FieldError errors={field.state.meta.errors} />
+                    ) : (
+                      <FieldDescription>
+                        We&apos;ll use this to contact you. We will not share
+                        your email with anyone else.
+                      </FieldDescription>
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
+            <form.Field name="password">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="password"
+                      autoComplete="new-password"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                    />
+                    {isInvalid ? (
+                      <FieldError errors={field.state.meta.errors} />
+                    ) : (
+                      <FieldDescription>
+                        Must be at least {MIN_PASSWORD_LENGTH} characters long.
+                      </FieldDescription>
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
+            <form.Field name="confirmPassword">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>
+                      Confirm Password
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="password"
+                      autoComplete="new-password"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                    />
+                    {isInvalid ? (
+                      <FieldError errors={field.state.meta.errors} />
+                    ) : (
+                      <FieldDescription>
+                        Please confirm your password.
+                      </FieldDescription>
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
+            {serverError && <FieldError>{serverError}</FieldError>}
             <FieldGroup>
               <Field>
-                <Button type="submit" disabled={pending}>
-                  {pending ? "Creating account…" : "Create Account"}
-                </Button>
+                <form.Subscribe selector={(state) => state.isSubmitting}>
+                  {(isSubmitting) => (
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting ? "Creating account…" : "Create Account"}
+                    </Button>
+                  )}
+                </form.Subscribe>
                 <Button variant="outline" type="button">
                   Sign up with Google
                 </Button>
