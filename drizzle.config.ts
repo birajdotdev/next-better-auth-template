@@ -5,8 +5,8 @@ import { defineConfig } from "drizzle-kit";
 config({ path: [".env.local", ".env"], quiet: true });
 
 export default defineConfig({
-  schema: "./src/db/schema.ts",
-  out: "./src/db/migrations",
+  schema: "./src/lib/db/schema/index.ts",
+  out: "./src/lib/db/migrations",
   dialect: "postgresql",
   dbCredentials: {
     // Migrations use the direct (unpooled) connection.
