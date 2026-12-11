@@ -10,6 +10,11 @@ import { signIn } from "@/lib/auth/client"
 import { loginSchema } from "@/lib/validations/auth"
 import { cn } from "@/lib/utils"
 
+import {
+  CheckEmail,
+  ResendVerificationButton,
+  verifyEmailCallbackURL,
+} from "@/components/check-email"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -32,6 +37,8 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
+  // Set when the password was right but the email isn't verified yet.
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
 
   const form = useForm({
     defaultValues: { email: "", password: "", rememberMe: false },
@@ -48,11 +55,17 @@ export function LoginForm({
     },
     onSubmit: async ({ value }) => {
       setServerError(null)
+      const email = value.email.trim()
       const { error } = await signIn
-        .email({ ...value, email: value.email.trim() })
+        .email({ ...value, email, callbackURL: verifyEmailCallbackURL() })
         // A network failure throws instead of returning an error.
-        .catch(() => ({ error: { message: undefined } }))
+        .catch(() => ({ error: { code: undefined, message: undefined } }))
 
+      // Better Auth has just emailed a fresh verification link.
+      if (error?.code === "EMAIL_NOT_VERIFIED") {
+        setUnverifiedEmail(email)
+        return
+      }
       if (error) {
         setServerError(error.message ?? "Could not sign in. Please try again.")
         return
@@ -62,6 +75,32 @@ export function LoginForm({
       router.refresh()
     },
   })
+
+  if (unverifiedEmail) {
+    return (
+      <CheckEmail
+        title="Verify your email"
+        className={className}
+        actions={
+          <>
+            <ResendVerificationButton email={unverifiedEmail} />
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => setUnverifiedEmail(null)}
+            >
+              Back to log in
+            </Button>
+          </>
+        }
+        {...props}
+      >
+        You need to verify your email before you can log in. We&apos;ve sent a
+        new link to{" "}
+        <span className="font-medium text-foreground">{unverifiedEmail}</span>.
+      </CheckEmail>
+    )
+  }
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>

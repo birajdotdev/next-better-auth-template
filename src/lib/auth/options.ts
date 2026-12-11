@@ -2,7 +2,7 @@ import type { BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
 
-import { sendEmail } from "@/lib/email";
+import { linkEmail, sendEmail } from "@/lib/email";
 
 /**
  * Better Auth options shared by the runtime instance (server.ts) and the CLI
@@ -18,13 +18,71 @@ export const authOptions = {
       await sendEmail({
         to: user.email,
         subject: "Reset your password",
-        text: `Hi ${user.name},\n\nUse this link to choose a new password. It expires in 1 hour.\n\n${url}\n\nIf you didn't ask to reset your password, you can ignore this email.`,
-        html: `<p>Hi ${escapeHtml(user.name)},</p><p>Use this link to choose a new password. It expires in 1 hour.</p><p><a href="${url}">Reset your password</a></p><p>If you didn't ask to reset your password, you can ignore this email.</p>`,
+        ...linkEmail({
+          name: user.name,
+          intro: "Use this link to choose a new password. It expires in 1 hour.",
+          link: { label: "Reset your password", url },
+          outro: "If you didn't ask to reset your password, you can ignore this email.",
+        }),
       });
     },
     // Someone who reset their password may have done it because the account
     // was compromised, so sign out every device.
     revokeSessionsOnPasswordReset: true,
+    // Email/password accounts can't log in until the address is verified.
+    // This also makes sign-up answer the same way for a taken email, so the
+    // form can't be used to find out who has an account.
+    requireEmailVerification: true,
+    // ...and instead the owner of that email hears about the attempt.
+    onExistingUserSignUp: async ({ user }) => {
+      // The account was never verified, so its owner most likely signed up,
+      // missed the email and is trying again: send a fresh link instead.
+      if (!user.emailVerified) {
+        // Imported here because server.ts imports this file, and the CLI
+        // can't load server.ts.
+        const { auth } = await import("./server");
+        await auth.api.sendVerificationEmail({
+          body: { email: user.email, callbackURL: "/verify-email" },
+        });
+        return;
+      }
+
+      await sendEmail({
+        to: user.email,
+        subject: "You already have an account",
+        ...linkEmail({
+          name: user.name,
+          intro:
+            "Someone tried to create an account with this email address, but you already have one. Log in instead, or reset your password if you've forgotten it.",
+          link: { label: "Log in", url: `${process.env.BETTER_AUTH_URL}/login` },
+          outro: "If this wasn't you, you can ignore this email.",
+        }),
+      });
+    },
+  },
+  emailVerification: {
+    // The link goes to /api/auth/verify-email, which marks the email verified
+    // and redirects to the callbackURL the form passed (/verify-email), with
+    // ?error=<code> if the link is invalid or expired.
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: "Verify your email address",
+        ...linkEmail({
+          name: user.name,
+          intro:
+            "Confirm this is your email address to finish setting up your account. The link expires in 1 hour.",
+          link: { label: "Verify your email", url },
+          outro: "If you didn't create an account, you can ignore this email.",
+        }),
+      });
+    },
+    sendOnSignUp: true,
+    // An unverified login attempt sends a fresh link, so an expired one is
+    // never a dead end.
+    sendOnSignIn: true,
+    // Following the link signs the user in.
+    autoSignInAfterVerification: true,
   },
   advanced: {
     // Send emails after the response, so the reset request takes the same
@@ -60,11 +118,3 @@ export const authOptions = {
   // nextCookies must stay the last plugin so server actions can set cookies.
   plugins: [nextCookies()],
 } satisfies BetterAuthOptions;
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}

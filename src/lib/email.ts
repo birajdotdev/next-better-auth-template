@@ -37,3 +37,37 @@ export async function sendEmail(email: Email) {
     throw new Error(`Could not send "${email.subject}": ${error.message}`);
   }
 }
+
+/**
+ * A short email built around one link: a greeting, a line of intro, the
+ * link, then a closing line. Returns both the plain-text and HTML bodies.
+ */
+export function linkEmail({
+  name,
+  intro,
+  link,
+  outro,
+}: {
+  name: string;
+  intro: string;
+  link: { label: string; url: string };
+  outro: string;
+}): Pick<Email, "text" | "html"> {
+  return {
+    text: `Hi ${name},\n\n${intro}\n\n${link.url}\n\n${outro}`,
+    html: [
+      `<p>Hi ${escapeHtml(name)},</p>`,
+      `<p>${escapeHtml(intro)}</p>`,
+      `<p><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>`,
+      `<p>${escapeHtml(outro)}</p>`,
+    ].join(""),
+  };
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}

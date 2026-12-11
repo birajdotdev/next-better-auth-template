@@ -2,12 +2,16 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
 
 import { signUp } from "@/lib/auth/client"
 import { MIN_PASSWORD_LENGTH, signupSchema } from "@/lib/validations/auth"
 import { cn } from "@/lib/utils"
+import {
+  CheckEmail,
+  ResendVerificationButton,
+  verifyEmailCallbackURL,
+} from "@/components/check-email"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -47,8 +51,9 @@ export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
+  // The address the verification link went to, once sign-up succeeds.
+  const [sentTo, setSentTo] = useState<string | null>(null)
 
   const form = useForm({
     defaultValues: { name: "", email: "", password: "", acceptTerms: false },
@@ -65,13 +70,17 @@ export function SignupForm({
     },
     onSubmit: async ({ value }) => {
       setServerError(null)
+      const email = value.email.trim()
 
-      // Email verification is off, so sign-up also signs the user in.
+      // Sign-up doesn't sign the user in: following the emailed link does.
+      // A taken email gets the same response, so this can't reveal who has
+      // an account; Better Auth emails that address's owner instead.
       const { error } = await signUp
         .email({
           name: value.name.trim(),
-          email: value.email.trim(),
+          email,
           password: value.password,
+          callbackURL: verifyEmailCallbackURL(),
         })
         // A network failure throws instead of returning an error.
         .catch(() => ({ error: { message: undefined } }))
@@ -81,10 +90,30 @@ export function SignupForm({
         return
       }
 
-      router.push("/dashboard")
-      router.refresh()
+      setSentTo(email)
     },
   })
+
+  if (sentTo) {
+    return (
+      <CheckEmail
+        className={className}
+        actions={
+          <>
+            <ResendVerificationButton email={sentTo} />
+            <Button variant="ghost" size="lg" render={<Link href="/login" />}>
+              Back to log in
+            </Button>
+          </>
+        }
+        {...props}
+      >
+        We&apos;ve sent a link to{" "}
+        <span className="font-medium text-foreground">{sentTo}</span>. Follow
+        it to verify your email and finish creating your account.
+      </CheckEmail>
+    )
+  }
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>

@@ -3,12 +3,13 @@
 import { useState } from "react"
 import Link from "next/link"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { ArrowLeftIcon, MailCheckIcon } from "lucide-react"
+import { ArrowLeftIcon } from "lucide-react"
 
 import { authClient } from "@/lib/auth/client"
 import { forgotPasswordSchema } from "@/lib/validations/auth"
 import { cn } from "@/lib/utils"
 
+import { CheckEmail } from "@/components/check-email"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -69,37 +70,31 @@ export function ForgotPasswordForm({
 
   if (sentTo) {
     return (
-      <div className={cn("flex flex-col gap-6", className)} {...props}>
-        <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex size-10 items-center justify-center rounded-full bg-muted">
-            <MailCheckIcon className="size-5" aria-hidden="true" />
-          </span>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Check your email
-          </h1>
-          <p className="text-sm text-muted-foreground" role="status">
-            If an account exists for{" "}
-            <span className="font-medium text-foreground">{sentTo}</span>,
-            we&apos;ve sent a link to reset your password. It expires in 1
-            hour.
-          </p>
-        </div>
-        <div className="flex flex-col gap-3">
-          <Button size="lg" render={<Link href="/login" />}>
-            Back to log in
-          </Button>
-          <Button
-            variant="ghost"
-            size="lg"
-            onClick={() => {
-              form.reset()
-              setSentTo(null)
-            }}
-          >
-            Use a different email
-          </Button>
-        </div>
-      </div>
+      <CheckEmail
+        className={className}
+        actions={
+          <>
+            <Button size="lg" render={<Link href="/login" />}>
+              Back to log in
+            </Button>
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => {
+                form.reset()
+                setSentTo(null)
+              }}
+            >
+              Use a different email
+            </Button>
+          </>
+        }
+        {...props}
+      >
+        If an account exists for{" "}
+        <span className="font-medium text-foreground">{sentTo}</span>,
+        we&apos;ve sent a link to reset your password. It expires in 1 hour.
+      </CheckEmail>
     )
   }
 
