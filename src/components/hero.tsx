@@ -1,6 +1,7 @@
 import Link from "next/link"
-import { ArrowRightIcon, ChevronDownIcon, LayersIcon, PlusIcon } from "lucide-react"
+import { ArrowRightIcon, ChevronDownIcon, PlusIcon } from "lucide-react"
 
+import { Brand } from "@/components/brand"
 import { CopyCommand } from "@/components/copy-command"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -42,12 +43,7 @@ function SiteNav() {
     <header className="border-b bg-background">
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-4 px-6">
         <div className="flex flex-wrap items-center gap-8">
-          <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold">
-            <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <LayersIcon className="size-4" aria-hidden="true" />
-            </span>
-            Acme
-          </Link>
+          <Brand />
           <nav aria-label="Main" className="hidden flex-wrap gap-6 md:flex">
             {navLinks.map((label) => (
               <a

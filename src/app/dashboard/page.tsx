@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { AppSidebar } from "@/components/app-sidebar"
@@ -10,6 +11,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { requireUser } from "@/lib/auth/session"
 
 import data from "./data.json"
+
+export const metadata: Metadata = {
+  title: "Dashboard",
+  description: "Your Acme Inc. dashboard.",
+}
 
 export default function Page() {
   return (

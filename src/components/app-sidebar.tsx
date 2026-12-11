@@ -1,7 +1,10 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 
+import { BrandMark } from "@/components/brand"
+import { siteConfig } from "@/lib/site"
 import { NavDocuments } from "@/components/nav-documents"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
@@ -19,7 +22,6 @@ import {
   CameraIcon,
   ChartBarIcon,
   CircleHelpIcon,
-  CommandIcon,
   DatabaseIcon,
   FileChartColumnIcon,
   FileIcon,
@@ -182,12 +184,10 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               className="data-[slot=sidebar-menu-button]:p-1.5!"
-              render={<a href="#" />}
+              render={<Link href="/" />}
             >
-              <CommandIcon
-                className="size-5!"
-              />
-              <span className="text-base font-semibold">Acme Inc.</span>
+              <BrandMark className="size-6 rounded-md" />
+              <span className="text-base font-semibold">{siteConfig.name}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
