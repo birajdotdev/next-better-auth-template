@@ -24,6 +24,11 @@ export const authOptions = {
       clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
     },
   },
+  // On by default in production only. The default in-memory store keeps a
+  // separate count per serverless instance, so store counts in Postgres.
+  rateLimit: {
+    storage: "database",
+  },
   // Where OAuth failures land when the request's own error URL is unknown,
   // such as an expired state.
   onAPIError: {
