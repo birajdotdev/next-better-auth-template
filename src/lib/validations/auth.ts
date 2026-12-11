@@ -24,19 +24,26 @@ export const loginSchema = z.object({
   rememberMe: z.boolean(),
 })
 
+// For any password being set: sign-up and password reset.
+const newPassword = required("Password is required.")
+  .min(
+    MIN_PASSWORD_LENGTH,
+    `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+  )
+  .max(
+    MAX_PASSWORD_LENGTH,
+    `Password must be ${MAX_PASSWORD_LENGTH} characters or fewer.`
+  )
+
 export const signupSchema = z.object({
   name: z.string().trim().min(1, "Full name is required."),
   email,
-  password: required("Password is required.")
-    .min(
-      MIN_PASSWORD_LENGTH,
-      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
-    )
-    .max(
-      MAX_PASSWORD_LENGTH,
-      `Password must be ${MAX_PASSWORD_LENGTH} characters or fewer.`
-    ),
+  password: newPassword,
   acceptTerms: z
     .boolean()
     .refine((value) => value, "Accept the terms to continue."),
 })
+
+export const forgotPasswordSchema = z.object({ email })
+
+export const resetPasswordSchema = z.object({ password: newPassword })

@@ -128,12 +128,12 @@ export function LoginForm({
                 <Field data-invalid={isInvalid || undefined}>
                   <div className="flex items-center">
                     <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                    <a
-                      href="#"
+                    <Link
+                      href="/forgot-password"
                       className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                     >
                       Forgot password?
-                    </a>
+                    </Link>
                   </div>
                   <PasswordInput
                     id={field.name}
