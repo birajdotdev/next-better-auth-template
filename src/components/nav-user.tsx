@@ -1,6 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { signOut } from "@/lib/auth/client"
 import {
   Avatar,
@@ -126,7 +127,7 @@ export function NavUser({ user }: NavUserProps) {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem render={<Link href="/dashboard/account" />}>
                 <CircleUserRoundIcon />
                 Account
               </DropdownMenuItem>

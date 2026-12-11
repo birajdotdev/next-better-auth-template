@@ -86,6 +86,29 @@ export const authOptions = {
     // Following the link signs the user in.
     autoSignInAfterVerification: true,
   },
+  user: {
+    deleteUser: {
+      enabled: true,
+      // Deleting needs a click on an emailed link, which works for accounts
+      // with no password too. The link only works in a browser where the
+      // user is signed in, and then sends them to the deleteUser callbackURL.
+      sendDeleteAccountVerification: async ({ user, url }) => {
+        await sendEmail({
+          to: user.email,
+          subject: "Confirm deleting your account",
+          ...linkEmail({
+            name: user.name,
+            intro:
+              "Use this link to permanently delete your account and everything in it. This can't be undone. The link expires in 1 hour.",
+            link: { label: "Delete my account", url },
+            outro:
+              "If you didn't ask to delete your account, ignore this email and consider changing your password.",
+          }),
+        });
+      },
+      deleteTokenExpiresIn: 60 * 60,
+    },
+  },
   advanced: {
     // Send emails after the response, so the reset request takes the same
     // time whether or not the account exists. Better Auth logs any failure.

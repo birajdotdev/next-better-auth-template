@@ -8,12 +8,12 @@ import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
-const PROVIDERS = [
+export const PROVIDERS = [
   { id: "google", label: "Google", Icon: GoogleIcon },
   { id: "github", label: "GitHub", Icon: GitHubIcon },
 ] as const
 
-type ProviderId = (typeof PROVIDERS)[number]["id"]
+export type ProviderId = (typeof PROVIDERS)[number]["id"]
 
 // Codes Better Auth or the provider puts in ?error= after a failed redirect.
 const ERROR_MESSAGES: Record<string, string> = {

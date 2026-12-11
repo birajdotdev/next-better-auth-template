@@ -35,8 +35,10 @@ const newPassword = required("Password is required.")
     `Password must be ${MAX_PASSWORD_LENGTH} characters or fewer.`
   )
 
+const name = z.string().trim().min(1, "Full name is required.")
+
 export const signupSchema = z.object({
-  name: z.string().trim().min(1, "Full name is required."),
+  name,
   email,
   password: newPassword,
 })
@@ -44,3 +46,12 @@ export const signupSchema = z.object({
 export const forgotPasswordSchema = z.object({ email })
 
 export const resetPasswordSchema = z.object({ password: newPassword })
+
+export const profileSchema = z.object({ name })
+
+export const changePasswordSchema = z.object({
+  // Like login: an existing password shouldn't fail today's length rules.
+  currentPassword: required("Current password is required."),
+  newPassword,
+  revokeOtherSessions: z.boolean(),
+})
