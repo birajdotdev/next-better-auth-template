@@ -17,7 +17,6 @@ import {
   CheckEmail,
   ResendVerificationButton,
 } from "@/components/check-email"
-import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
 import {
@@ -30,7 +29,10 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/password-input"
-import { SocialAuthButtons } from "@/components/social-auth-buttons"
+import {
+  AuthErrorAlert,
+  SocialAuthButtons,
+} from "@/components/social-auth-buttons"
 import { Spinner } from "./ui/spinner"
 
 const STRENGTH_LABELS = ["", "Weak", "Fair", "Good", "Strong"]
@@ -59,6 +61,15 @@ export function SignupForm({
   const [serverError, setServerError] = useState<string | null>(null)
   // The address the verification link went to, once sign-up succeeds.
   const [sentTo, setSentTo] = useState<string | null>(null)
+  // A ?error= left by a failed social sign-in stops applying once the user
+  // tries again.
+  const [showCallbackError, setShowCallbackError] = useState(true)
+
+  // An error from an earlier attempt no longer applies.
+  function clearErrors() {
+    setServerError(null)
+    setShowCallbackError(false)
+  }
 
   const form = useForm({
     defaultValues: { name: "", email: "", password: "" },
@@ -67,14 +78,13 @@ export function SignupForm({
     validators: { onDynamic: signupSchema },
     // Move to the first field that needs fixing once its error has rendered.
     onSubmitInvalid: () => {
-      // An error from an earlier attempt no longer applies.
-      setServerError(null)
+      clearErrors()
       requestAnimationFrame(() => {
         document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       })
     },
     onSubmit: async ({ value }) => {
-      setServerError(null)
+      clearErrors()
       const email = value.email.trim()
 
       // Sign-up doesn't sign the user in: following the emailed link does.
@@ -120,6 +130,11 @@ export function SignupForm({
         description="Get started in under a minute."
       />
       <CardContent className="flex flex-col gap-6">
+        <AuthErrorAlert
+          error={serverError}
+          showCallbackError={showCallbackError}
+        />
+
         <form
           noValidate
           onSubmit={(event) => {
@@ -128,8 +143,6 @@ export function SignupForm({
           }}
         >
           <FieldGroup className="gap-5">
-            {serverError && <FormAlert message={serverError} />}
-
             <form.Field name="name">
               {(field) => {
                 const isInvalid =
@@ -265,7 +278,7 @@ export function SignupForm({
           Or sign up with
         </FieldSeparator>
 
-        <SocialAuthButtons />
+        <SocialAuthButtons onStart={clearErrors} onError={setServerError} />
       </CardContent>
       <AuthCardFooter>
         Already have an account?{" "}

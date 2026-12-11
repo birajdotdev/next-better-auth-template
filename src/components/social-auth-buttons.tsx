@@ -25,11 +25,41 @@ const ERROR_MESSAGES: Record<string, string> = {
 }
 const DEFAULT_ERROR_MESSAGE = "Could not sign in. Please try again."
 
-export function SocialAuthButtons() {
+/**
+ * The auth card's one error alert, shown above the form. `error` is the latest
+ * attempt's error, from either the form or the social buttons. Without one, it
+ * shows the error a failed social sign-in redirected back with, until the user
+ * makes a new attempt (`showCallbackError` false).
+ */
+export function AuthErrorAlert({
+  error,
+  showCallbackError,
+}: {
+  error: string | null
+  showCallbackError: boolean
+}) {
+  if (error) return <FormAlert message={error} />
+  if (!showCallbackError) return null
+
+  return (
+    <Suspense>
+      <CallbackError />
+    </Suspense>
+  )
+}
+
+export function SocialAuthButtons({
+  onStart,
+  onError,
+}: {
+  /** Called when a sign-in starts, so the card can clear older errors. */
+  onStart: () => void
+  /** Called when the request fails before the redirect to the provider. */
+  onError: (message: string) => void
+}) {
   // A failed sign-in returns to the page it started from.
   const pathname = usePathname()
   const [pending, setPending] = useState<ProviderId | null>(null)
-  const [requestError, setRequestError] = useState<string | null>(null)
 
   // Going back from the provider can restore this page from the back/forward
   // cache with the buttons still disabled.
@@ -43,7 +73,7 @@ export function SocialAuthButtons() {
 
   async function handleSignIn(provider: ProviderId) {
     setPending(provider)
-    setRequestError(null)
+    onStart()
 
     // On success the client redirects to the provider, so stay pending.
     const { error } = await signIn
@@ -56,35 +86,26 @@ export function SocialAuthButtons() {
       .catch(() => ({ error: { message: undefined } }))
 
     if (error) {
-      setRequestError(error.message ?? DEFAULT_ERROR_MESSAGE)
+      onError(error.message ?? DEFAULT_ERROR_MESSAGE)
       setPending(null)
     }
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      {requestError ? (
-        <FormAlert message={requestError} />
-      ) : (
-        <Suspense>
-          <CallbackError />
-        </Suspense>
-      )}
-      <div className="grid grid-cols-2 gap-3">
-        {PROVIDERS.map(({ id, label, Icon }) => (
-          <Button
-            key={id}
-            variant="outline"
-            type="button"
-            size="lg"
-            disabled={pending !== null}
-            onClick={() => handleSignIn(id)}
-          >
-            {pending === id ? <Spinner /> : <Icon />}
-            {label}
-          </Button>
-        ))}
-      </div>
+    <div className="grid grid-cols-2 gap-3">
+      {PROVIDERS.map(({ id, label, Icon }) => (
+        <Button
+          key={id}
+          variant="outline"
+          type="button"
+          size="lg"
+          disabled={pending !== null}
+          onClick={() => handleSignIn(id)}
+        >
+          {pending === id ? <Spinner /> : <Icon />}
+          {label}
+        </Button>
+      ))}
     </div>
   )
 }

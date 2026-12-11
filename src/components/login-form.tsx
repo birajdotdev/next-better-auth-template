@@ -19,7 +19,6 @@ import {
   CheckEmail,
   ResendVerificationButton,
 } from "@/components/check-email"
-import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -32,7 +31,10 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/password-input"
-import { SocialAuthButtons } from "@/components/social-auth-buttons"
+import {
+  AuthErrorAlert,
+  SocialAuthButtons,
+} from "@/components/social-auth-buttons"
 import { Spinner } from "./ui/spinner"
 
 export function LoginForm({
@@ -41,8 +43,17 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
+  // A ?error= left by a failed social sign-in stops applying once the user
+  // tries again.
+  const [showCallbackError, setShowCallbackError] = useState(true)
   // Set when the password was right but the email isn't verified yet.
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
+
+  // An error from an earlier attempt no longer applies.
+  function clearErrors() {
+    setServerError(null)
+    setShowCallbackError(false)
+  }
 
   const form = useForm({
     defaultValues: { email: "", password: "", rememberMe: false },
@@ -51,14 +62,13 @@ export function LoginForm({
     validators: { onDynamic: loginSchema },
     // Move to the first field that needs fixing once its error has rendered.
     onSubmitInvalid: () => {
-      // An error from an earlier attempt no longer applies.
-      setServerError(null)
+      clearErrors()
       requestAnimationFrame(() => {
         document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       })
     },
     onSubmit: async ({ value }) => {
-      setServerError(null)
+      clearErrors()
       const email = value.email.trim()
       const { error } = await signIn
         .email({ ...value, email })
@@ -112,6 +122,11 @@ export function LoginForm({
         description="Log in to your account to pick up where you left off."
       />
       <CardContent className="flex flex-col gap-6">
+        <AuthErrorAlert
+          error={serverError}
+          showCallbackError={showCallbackError}
+        />
+
         <form
           noValidate
           onSubmit={(event) => {
@@ -120,8 +135,6 @@ export function LoginForm({
           }}
         >
           <FieldGroup className="gap-5">
-            {serverError && <FormAlert message={serverError} />}
-
             <form.Field name="email">
               {(field) => {
                 const isInvalid =
@@ -224,7 +237,7 @@ export function LoginForm({
           Or continue with
         </FieldSeparator>
 
-        <SocialAuthButtons />
+        <SocialAuthButtons onStart={clearErrors} onError={setServerError} />
       </CardContent>
       <AuthCardFooter>
         Don&apos;t have an account?{" "}
