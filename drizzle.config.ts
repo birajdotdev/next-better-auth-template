@@ -6,7 +6,7 @@ config({ path: [".env.local", ".env"], quiet: true });
 
 export default defineConfig({
   schema: "./src/db/schema.ts",
-  out: "./drizzle",
+  out: "./src/db/migrations",
   dialect: "postgresql",
   dbCredentials: {
     // Migrations use the direct (unpooled) connection.
