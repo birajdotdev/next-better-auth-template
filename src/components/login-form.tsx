@@ -13,7 +13,6 @@ import { cn } from "@/lib/utils"
 import {
   CheckEmail,
   ResendVerificationButton,
-  verifyEmailCallbackURL,
 } from "@/components/check-email"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
@@ -57,7 +56,7 @@ export function LoginForm({
       setServerError(null)
       const email = value.email.trim()
       const { error } = await signIn
-        .email({ ...value, email, callbackURL: verifyEmailCallbackURL() })
+        .email({ ...value, email })
         // A network failure throws instead of returning an error.
         .catch(() => ({ error: { code: undefined, message: undefined } }))
 

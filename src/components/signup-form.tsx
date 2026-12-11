@@ -11,7 +11,6 @@ import { BackToLoginLink } from "@/components/auth-card"
 import {
   CheckEmail,
   ResendVerificationButton,
-  verifyEmailCallbackURL,
 } from "@/components/check-email"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
@@ -81,7 +80,6 @@ export function SignupForm({
           name: value.name.trim(),
           email,
           password: value.password,
-          callbackURL: verifyEmailCallbackURL(),
         })
         // A network failure throws instead of returning an error.
         .catch(() => ({ error: { message: undefined } }))

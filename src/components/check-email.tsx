@@ -18,11 +18,6 @@ import { Spinner } from "@/components/ui/spinner"
 /** Better Auth allows 3 sends a minute, so space them out. */
 const RESEND_COOLDOWN_SECONDS = 30
 
-/** The page Better Auth sends people to after they follow a verification link. */
-export function verifyEmailCallbackURL() {
-  return `${window.location.origin}/verify-email`
-}
-
 /**
  * Shown after an email with a link has been sent: a heading, a message, the
  * address it went to, a note, the actions passed as children, and a footer.
@@ -93,7 +88,7 @@ export function ResendVerificationButton({ email }: { email: string }) {
   async function resend() {
     setState({ kind: "sending" })
     const { error } = await authClient
-      .sendVerificationEmail({ email, callbackURL: verifyEmailCallbackURL() })
+      .sendVerificationEmail({ email })
       // A network failure throws instead of returning an error.
       .catch(() => ({ error: { status: 0 } }))
 

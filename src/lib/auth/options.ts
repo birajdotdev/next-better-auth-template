@@ -41,9 +41,7 @@ export const authOptions = {
         // Imported here because server.ts imports this file, and the CLI
         // can't load server.ts.
         const { auth } = await import("./server");
-        await auth.api.sendVerificationEmail({
-          body: { email: user.email, callbackURL: "/verify-email" },
-        });
+        await auth.api.sendVerificationEmail({ body: { email: user.email } });
         return;
       }
 
@@ -62,9 +60,13 @@ export const authOptions = {
   },
   emailVerification: {
     // The link goes to /api/auth/verify-email, which marks the email verified
-    // and redirects to the callbackURL the form passed (/verify-email), with
-    // ?error=<code> if the link is invalid or expired.
-    sendVerificationEmail: async ({ user, url }) => {
+    // and redirects to its callbackURL, with ?error=<code> if the link is
+    // invalid or expired. Every link lands on /verify-email, set here rather
+    // than by the forms: on sign-in, Better Auth also sends the user to the
+    // callbackURL after a successful login.
+    sendVerificationEmail: async ({ user, url: verifyURL }) => {
+      const url = new URL(verifyURL);
+      url.searchParams.set("callbackURL", "/verify-email");
       await sendEmail({
         to: user.email,
         subject: "Verify your email address",
@@ -72,7 +74,7 @@ export const authOptions = {
           name: user.name,
           intro:
             "Confirm this is your email address to finish setting up your account. The link expires in 1 hour.",
-          link: { label: "Verify your email", url },
+          link: { label: "Verify your email", url: url.toString() },
           outro: "If you didn't create an account, you can ignore this email.",
         }),
       });
