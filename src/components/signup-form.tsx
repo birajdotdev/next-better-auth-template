@@ -4,10 +4,11 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { z } from "zod"
 
 import { signUp } from "@/lib/auth/client"
+import { MIN_PASSWORD_LENGTH, signupSchema } from "@/lib/validations/auth"
 import { cn } from "@/lib/utils"
+import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -23,23 +24,7 @@ import { PasswordInput } from "@/components/password-input"
 import { SocialAuthButtons } from "@/components/social-auth-buttons"
 import { Spinner } from "./ui/spinner"
 
-const MIN_PASSWORD_LENGTH = 8
-
-const signupSchema = z.object({
-  name: z.string().trim().min(1, "Enter your name."),
-  email: z.email("Enter a valid email address."),
-  password: z
-    .string()
-    .min(
-      MIN_PASSWORD_LENGTH,
-      `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
-    ),
-  acceptTerms: z
-    .boolean()
-    .refine((value) => value, "Accept the terms to create an account."),
-})
-
-const STRENGTH_LABELS = ["Too short", "Weak", "Fair", "Good", "Strong"]
+const STRENGTH_LABELS = ["", "Weak", "Fair", "Good", "Strong"]
 const STRENGTH_COLORS = [
   "bg-muted",
   "bg-destructive",
@@ -70,15 +55,26 @@ export function SignupForm({
     // Validate on submit, then re-validate on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: signupSchema },
+    // Move to the first field that needs fixing once its error has rendered.
+    onSubmitInvalid: () => {
+      // An error from an earlier attempt no longer applies.
+      setServerError(null)
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      })
+    },
     onSubmit: async ({ value }) => {
       setServerError(null)
 
       // Email verification is off, so sign-up also signs the user in.
-      const { error } = await signUp.email({
-        name: value.name.trim(),
-        email: value.email,
-        password: value.password,
-      })
+      const { error } = await signUp
+        .email({
+          name: value.name.trim(),
+          email: value.email.trim(),
+          password: value.password,
+        })
+        // A network failure throws instead of returning an error.
+        .catch(() => ({ error: { message: undefined } }))
 
       if (error) {
         setServerError(error.message ?? "Could not create your account.")
@@ -115,6 +111,8 @@ export function SignupForm({
         }}
       >
         <FieldGroup className="gap-5">
+          {serverError && <FormAlert message={serverError} />}
+
           <form.Field name="name">
             {(field) => {
               const isInvalid =
@@ -126,15 +124,23 @@ export function SignupForm({
                     id={field.name}
                     name={field.name}
                     type="text"
-                    placeholder="Jane Doe"
                     autoComplete="name"
+                    placeholder="Enter your full name"
                     className="h-9"
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onValueChange={field.handleChange}
                     aria-invalid={isInvalid}
+                    aria-describedby={
+                      isInvalid ? `${field.name}-error` : undefined
+                    }
                   />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      id={`${field.name}-error`}
+                      errors={field.state.meta.errors}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -151,14 +157,22 @@ export function SignupForm({
                     name={field.name}
                     type="email"
                     autoComplete="email"
-                    placeholder="m@example.com"
+                    placeholder="Enter your email address"
                     className="h-9"
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onValueChange={field.handleChange}
                     aria-invalid={isInvalid}
+                    aria-describedby={
+                      isInvalid ? `${field.name}-error` : undefined
+                    }
                   />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      id={`${field.name}-error`}
+                      errors={field.state.meta.errors}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -175,13 +189,17 @@ export function SignupForm({
                     id={field.name}
                     name={field.name}
                     autoComplete="new-password"
-                    placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+                    placeholder="Create a password"
                     className="h-9"
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onValueChange={field.handleChange}
                     aria-invalid={isInvalid}
-                    aria-describedby={`${field.name}-strength`}
+                    aria-describedby={
+                      isInvalid
+                        ? `${field.name}-error`
+                        : `${field.name}-strength`
+                    }
                   />
                   <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
                     {[1, 2, 3, 4].map((step) => (
@@ -197,15 +215,18 @@ export function SignupForm({
                     ))}
                   </div>
                   {isInvalid ? (
-                    <FieldError errors={field.state.meta.errors} />
+                    <FieldError
+                      id={`${field.name}-error`}
+                      errors={field.state.meta.errors}
+                    />
                   ) : (
                     <FieldDescription
                       id={`${field.name}-strength`}
                       aria-live="polite"
                     >
-                      {field.state.value
-                        ? `${STRENGTH_LABELS[strength]} password`
-                        : "Use 8+ characters with a mix of letters, numbers and symbols."}
+                      {strength === 0
+                        ? `Must be at least ${MIN_PASSWORD_LENGTH} characters.`
+                        : `${STRENGTH_LABELS[strength]} password`}
                     </FieldDescription>
                   )}
                 </Field>
@@ -227,6 +248,9 @@ export function SignupForm({
                         field.handleChange(!!checked)
                       }
                       aria-invalid={isInvalid}
+                      aria-describedby={
+                        isInvalid ? `${field.name}-error` : undefined
+                      }
                     />
                     <FieldLabel htmlFor={field.name} className="font-normal">
                       <span>
@@ -242,13 +266,16 @@ export function SignupForm({
                       </span>
                     </FieldLabel>
                   </Field>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      id={`${field.name}-error`}
+                      errors={field.state.meta.errors}
+                    />
+                  )}
                 </Field>
               )
             }}
           </form.Field>
-
-          {serverError && <FieldError>{serverError}</FieldError>}
 
           <Field>
             <form.Subscribe selector={(state) => state.isSubmitting}>

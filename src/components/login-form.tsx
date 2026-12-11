@@ -5,11 +5,12 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
 import { ArrowRightIcon } from "lucide-react"
-import { z } from "zod"
 
 import { signIn } from "@/lib/auth/client"
+import { loginSchema } from "@/lib/validations/auth"
 import { cn } from "@/lib/utils"
 
+import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -25,12 +26,6 @@ import { PasswordInput } from "@/components/password-input"
 import { SocialAuthButtons } from "@/components/social-auth-buttons"
 import { Spinner } from "./ui/spinner"
 
-const loginSchema = z.object({
-  email: z.email("Enter a valid email address."),
-  password: z.string().min(1, "Enter your password."),
-  rememberMe: z.boolean(),
-})
-
 export function LoginForm({
   className,
   ...props
@@ -43,9 +38,20 @@ export function LoginForm({
     // Validate on submit, then re-validate on every change.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: loginSchema },
+    // Move to the first field that needs fixing once its error has rendered.
+    onSubmitInvalid: () => {
+      // An error from an earlier attempt no longer applies.
+      setServerError(null)
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      })
+    },
     onSubmit: async ({ value }) => {
       setServerError(null)
-      const { error } = await signIn.email(value)
+      const { error } = await signIn
+        .email({ ...value, email: value.email.trim() })
+        // A network failure throws instead of returning an error.
+        .catch(() => ({ error: { message: undefined } }))
 
       if (error) {
         setServerError(error.message ?? "Could not sign in. Please try again.")
@@ -80,6 +86,8 @@ export function LoginForm({
         }}
       >
         <FieldGroup className="gap-5">
+          {serverError && <FormAlert message={serverError} />}
+
           <form.Field name="email">
             {(field) => {
               const isInvalid =
@@ -92,14 +100,22 @@ export function LoginForm({
                     name={field.name}
                     type="email"
                     autoComplete="email"
-                    placeholder="m@example.com"
+                    placeholder="Enter your email address"
                     className="h-9"
                     value={field.state.value}
                     onBlur={field.handleBlur}
                     onValueChange={field.handleChange}
                     aria-invalid={isInvalid}
+                    aria-describedby={
+                      isInvalid ? `${field.name}-error` : undefined
+                    }
                   />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      id={`${field.name}-error`}
+                      errors={field.state.meta.errors}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -129,8 +145,16 @@ export function LoginForm({
                     onBlur={field.handleBlur}
                     onValueChange={field.handleChange}
                     aria-invalid={isInvalid}
+                    aria-describedby={
+                      isInvalid ? `${field.name}-error` : undefined
+                    }
                   />
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                  {isInvalid && (
+                    <FieldError
+                      id={`${field.name}-error`}
+                      errors={field.state.meta.errors}
+                    />
+                  )}
                 </Field>
               )
             }}
@@ -150,8 +174,6 @@ export function LoginForm({
               </Field>
             )}
           </form.Field>
-
-          {serverError && <FieldError>{serverError}</FieldError>}
 
           <Field>
             <form.Subscribe selector={(state) => state.isSubmitting}>
