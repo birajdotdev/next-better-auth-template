@@ -1,20 +1,101 @@
-import { Button } from "@/components/ui/button"
+"use client"
 
-// No social providers are configured in Better Auth yet. When they are, call
-// signIn.social({ provider: "google" | "github" }) from these buttons.
+import { Suspense, useEffect, useState } from "react"
+import { usePathname, useSearchParams } from "next/navigation"
+
+import { signIn } from "@/lib/auth/client"
+import { FormAlert } from "@/components/form-alert"
+import { Button } from "@/components/ui/button"
+import { Spinner } from "@/components/ui/spinner"
+
+const PROVIDERS = [
+  { id: "google", label: "Google", Icon: GoogleIcon },
+  { id: "github", label: "GitHub", Icon: GitHubIcon },
+] as const
+
+type ProviderId = (typeof PROVIDERS)[number]["id"]
+
+// Codes Better Auth or the provider puts in ?error= after a failed redirect.
+const ERROR_MESSAGES: Record<string, string> = {
+  access_denied: "Sign-in was cancelled.",
+  account_not_linked:
+    "An account with this email already exists. Log in with your email and password instead.",
+  email_not_found:
+    "Your account didn't share an email address, which is required to sign in.",
+}
+const DEFAULT_ERROR_MESSAGE = "Could not sign in. Please try again."
+
 export function SocialAuthButtons() {
+  // A failed sign-in returns to the page it started from.
+  const pathname = usePathname()
+  const [pending, setPending] = useState<ProviderId | null>(null)
+  const [requestError, setRequestError] = useState<string | null>(null)
+
+  // Going back from the provider can restore this page from the back/forward
+  // cache with the buttons still disabled.
+  useEffect(() => {
+    function reset(event: PageTransitionEvent) {
+      if (event.persisted) setPending(null)
+    }
+    window.addEventListener("pageshow", reset)
+    return () => window.removeEventListener("pageshow", reset)
+  }, [])
+
+  async function handleSignIn(provider: ProviderId) {
+    setPending(provider)
+    setRequestError(null)
+
+    // On success the client redirects to the provider, so stay pending.
+    const { error } = await signIn
+      .social({
+        provider,
+        callbackURL: "/dashboard",
+        errorCallbackURL: pathname,
+      })
+      // A network failure throws instead of returning an error.
+      .catch(() => ({ error: { message: undefined } }))
+
+    if (error) {
+      setRequestError(error.message ?? DEFAULT_ERROR_MESSAGE)
+      setPending(null)
+    }
+  }
+
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <Button variant="outline" type="button" size="lg">
-        <GoogleIcon />
-        Google
-      </Button>
-      <Button variant="outline" type="button" size="lg">
-        <GitHubIcon />
-        GitHub
-      </Button>
+    <div className="flex flex-col gap-3">
+      {requestError ? (
+        <FormAlert message={requestError} />
+      ) : (
+        <Suspense>
+          <CallbackError />
+        </Suspense>
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        {PROVIDERS.map(({ id, label, Icon }) => (
+          <Button
+            key={id}
+            variant="outline"
+            type="button"
+            size="lg"
+            disabled={pending !== null}
+            onClick={() => handleSignIn(id)}
+          >
+            {pending === id ? <Spinner /> : <Icon />}
+            {label}
+          </Button>
+        ))}
+      </div>
     </div>
   )
+}
+
+// Separate so that useSearchParams doesn't keep the buttons out of the
+// prerendered HTML.
+function CallbackError() {
+  const error = useSearchParams().get("error")
+  if (!error) return null
+
+  return <FormAlert message={ERROR_MESSAGES[error] ?? DEFAULT_ERROR_MESSAGE} />
 }
 
 function GoogleIcon() {
