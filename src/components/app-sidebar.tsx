@@ -8,7 +8,6 @@ import { siteConfig } from "@/lib/site"
 import { NavDocuments } from "@/components/nav-documents"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
-import { NavUser, type NavUserProps } from "@/components/nav-user"
 import {
   Sidebar,
   SidebarContent,
@@ -174,9 +173,9 @@ const data = {
   ],
 }
 export function AppSidebar({
-  user,
+  footer,
   ...props
-}: React.ComponentProps<typeof Sidebar> & { user: NavUserProps["user"] }) {
+}: React.ComponentProps<typeof Sidebar> & { footer?: React.ReactNode }) {
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -197,9 +196,7 @@ export function AppSidebar({
         <NavDocuments items={data.documents} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={user} />
-      </SidebarFooter>
+      <SidebarFooter>{footer}</SidebarFooter>
     </Sidebar>
   )
 }

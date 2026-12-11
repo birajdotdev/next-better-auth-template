@@ -4,10 +4,10 @@ import { Suspense } from "react"
 import { AppSidebar } from "@/components/app-sidebar"
 import { ChartAreaInteractive } from "@/components/chart-area-interactive"
 import { DataTable } from "@/components/data-table"
+import { NavUser, NavUserSkeleton } from "@/components/nav-user"
 import { SectionCards } from "@/components/section-cards"
 import { SiteHeader } from "@/components/site-header"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { Skeleton } from "@/components/ui/skeleton"
 import { requireUser } from "@/lib/auth/session"
 
 import data from "./data.json"
@@ -17,18 +17,9 @@ export const metadata: Metadata = {
   description: "Your Acme Inc. dashboard.",
 }
 
+// Everything here except the user menu is static, so it is prerendered into
+// the shell and shows at once. Only <CurrentUser> waits for the session.
 export default function Page() {
-  return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <Dashboard />
-    </Suspense>
-  )
-}
-
-// Reads the session, so nothing inside renders until the user is verified.
-async function Dashboard() {
-  const user = await requireUser()
-
   return (
     <SidebarProvider
       style={
@@ -38,7 +29,14 @@ async function Dashboard() {
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant="inset" user={user} />
+      <AppSidebar
+        variant="inset"
+        footer={
+          <Suspense fallback={<NavUserSkeleton />}>
+            <CurrentUser />
+          </Suspense>
+        }
+      />
       <SidebarInset>
         <SiteHeader />
         <div className="flex flex-1 flex-col">
@@ -57,19 +55,8 @@ async function Dashboard() {
   )
 }
 
-function DashboardSkeleton() {
-  return (
-    <div className="flex min-h-svh gap-4 p-4">
-      <Skeleton className="hidden w-72 shrink-0 rounded-xl md:block" />
-      <div className="flex flex-1 flex-col gap-4">
-        <Skeleton className="h-12 rounded-xl" />
-        <div className="grid gap-4 md:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-32 rounded-xl" />
-          ))}
-        </div>
-        <Skeleton className="h-80 rounded-xl" />
-      </div>
-    </div>
-  )
+// Reads the session; redirects to /login if it is missing or invalid.
+async function CurrentUser() {
+  const user = await requireUser()
+  return <NavUser user={user} />
 }

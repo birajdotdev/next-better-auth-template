@@ -22,6 +22,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   BellIcon,
   CircleUserRoundIcon,
@@ -36,6 +37,23 @@ export type NavUserProps = {
     email: string
     image: string | null
   }
+}
+
+// Same footprint as the NavUser trigger, shown while the session loads.
+export function NavUserSkeleton() {
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <div className="flex h-12 items-center gap-2 p-2">
+          <Skeleton className="size-8 shrink-0 rounded-lg" />
+          <div className="grid flex-1 gap-1.5">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-3 w-32" />
+          </div>
+        </div>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  )
 }
 
 function initials(name: string) {
