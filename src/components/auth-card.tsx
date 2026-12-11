@@ -62,7 +62,8 @@ export function AuthCardHeader({
   ...props
 }: Omit<React.ComponentProps<typeof CardHeader>, "title"> &
   VariantProps<typeof authCardIconVariants> & {
-    icon: LucideIcon
+    /** Left out on login and sign-up, where the brand mark sits above. */
+    icon?: LucideIcon
     title: string
     description: React.ReactNode
     announce?: boolean
@@ -72,9 +73,11 @@ export function AuthCardHeader({
       className={cn("justify-items-center text-center", className)}
       {...props}
     >
-      <span className={authCardIconVariants({ tone })}>
-        <Icon aria-hidden="true" />
-      </span>
+      {Icon && (
+        <span className={authCardIconVariants({ tone })}>
+          <Icon aria-hidden="true" />
+        </span>
+      )}
       <CardTitle className="text-xl font-semibold tracking-tight">
         <h1>{title}</h1>
       </CardTitle>
@@ -98,6 +101,39 @@ export function AuthCardFooter({
       )}
       {...props}
     />
+  )
+}
+
+/** A link inside AuthCardFooter's text, such as "Sign up". */
+export function AuthFooterLink({
+  className,
+  ...props
+}: React.ComponentProps<typeof Link>) {
+  return (
+    <Link
+      className={cn(
+        "font-medium text-foreground underline-offset-4 hover:underline",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+/** The terms line under the login and sign-up cards. */
+export function AuthTerms() {
+  return (
+    <p className="text-center text-xs text-muted-foreground">
+      By continuing, you agree to our{" "}
+      <a href="#" className="underline underline-offset-4 hover:text-foreground">
+        Terms of Service
+      </a>{" "}
+      and{" "}
+      <a href="#" className="underline underline-offset-4 hover:text-foreground">
+        Privacy Policy
+      </a>
+      .
+    </p>
   )
 }
 

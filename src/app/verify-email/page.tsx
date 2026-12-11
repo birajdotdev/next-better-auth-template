@@ -3,7 +3,12 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { ArrowRightIcon, Link2OffIcon, ShieldCheckIcon } from "lucide-react"
 
-import { AuthCard, AuthCardFooter, AuthCardHeader } from "@/components/auth-card"
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  AuthFooterLink,
+} from "@/components/auth-card"
 import { Brand } from "@/components/brand"
 import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
@@ -54,12 +59,7 @@ async function Result({
         </CardContent>
         <AuthCardFooter>
           Don&apos;t have an account?{" "}
-          <Link
-            href="/signup"
-            className="font-medium text-foreground underline underline-offset-4"
-          >
-            Sign up
-          </Link>
+          <AuthFooterLink href="/signup">Sign up</AuthFooterLink>
         </AuthCardFooter>
       </AuthCard>
     )

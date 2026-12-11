@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { AuthTerms } from "@/components/auth-card"
 import { Brand } from "@/components/brand"
 import { SignupForm } from "@/components/signup-form"
 
@@ -14,6 +15,7 @@ export default function Page() {
       <div className="flex w-full max-w-sm flex-col gap-8">
         <Brand className="self-center" />
         <SignupForm />
+        <AuthTerms />
       </div>
     </div>
   )

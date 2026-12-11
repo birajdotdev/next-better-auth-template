@@ -8,18 +8,23 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
 import { signIn } from "@/lib/auth/client"
 import { loginSchema } from "@/lib/validations/auth"
-import { cn } from "@/lib/utils"
 
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  AuthFooterLink,
+} from "@/components/auth-card"
 import {
   CheckEmail,
   ResendVerificationButton,
 } from "@/components/check-email"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
+import { CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -101,118 +106,109 @@ export function LoginForm({
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-        <p className="text-sm text-muted-foreground">
-          Log in to your account to pick up where you left off.
-        </p>
-      </div>
+    <AuthCard className={className} {...props}>
+      <AuthCardHeader
+        title="Welcome back"
+        description="Log in to your account to pick up where you left off."
+      />
+      <CardContent className="flex flex-col gap-6">
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            form.handleSubmit()
+          }}
+        >
+          <FieldGroup className="gap-5">
+            {serverError && <FormAlert message={serverError} />}
 
-      <SocialAuthButtons />
-
-      <FieldSeparator className="uppercase tracking-wide">
-        Or continue with email
-      </FieldSeparator>
-
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          form.handleSubmit()
-        }}
-      >
-        <FieldGroup className="gap-5">
-          {serverError && <FormAlert message={serverError} />}
-
-          <form.Field name="email">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid
-              return (
-                <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                  <Input
+            <form.Field name="email">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="email"
+                      autoComplete="email"
+                      placeholder="Enter your email address"
+                      className="h-9"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                      aria-describedby={
+                        isInvalid ? `${field.name}-error` : undefined
+                      }
+                    />
+                    {isInvalid && (
+                      <FieldError
+                        id={`${field.name}-error`}
+                        errors={field.state.meta.errors}
+                      />
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
+            <form.Field name="password">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <div className="flex items-center">
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                      <Link
+                        href="/forgot-password"
+                        className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      >
+                        Forgot password?
+                      </Link>
+                    </div>
+                    <PasswordInput
+                      id={field.name}
+                      name={field.name}
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      className="h-9"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                      aria-describedby={
+                        isInvalid ? `${field.name}-error` : undefined
+                      }
+                    />
+                    {isInvalid && (
+                      <FieldError
+                        id={`${field.name}-error`}
+                        errors={field.state.meta.errors}
+                      />
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
+            <form.Field name="rememberMe">
+              {(field) => (
+                <Field orientation="horizontal">
+                  <Checkbox
                     id={field.name}
                     name={field.name}
-                    type="email"
-                    autoComplete="email"
-                    placeholder="Enter your email address"
-                    className="h-9"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onValueChange={field.handleChange}
-                    aria-invalid={isInvalid}
-                    aria-describedby={
-                      isInvalid ? `${field.name}-error` : undefined
-                    }
+                    checked={field.state.value}
+                    onCheckedChange={(checked) => field.handleChange(!!checked)}
                   />
-                  {isInvalid && (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
-                    />
-                  )}
+                  <FieldLabel htmlFor={field.name} className="font-normal">
+                    Keep me signed in
+                  </FieldLabel>
                 </Field>
-              )
-            }}
-          </form.Field>
-          <form.Field name="password">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid
-              return (
-                <Field data-invalid={isInvalid || undefined}>
-                  <div className="flex items-center">
-                    <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                    <Link
-                      href="/forgot-password"
-                      className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                    >
-                      Forgot password?
-                    </Link>
-                  </div>
-                  <PasswordInput
-                    id={field.name}
-                    name={field.name}
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    className="h-9"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onValueChange={field.handleChange}
-                    aria-invalid={isInvalid}
-                    aria-describedby={
-                      isInvalid ? `${field.name}-error` : undefined
-                    }
-                  />
-                  {isInvalid && (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
-                    />
-                  )}
-                </Field>
-              )
-            }}
-          </form.Field>
-          <form.Field name="rememberMe">
-            {(field) => (
-              <Field orientation="horizontal">
-                <Checkbox
-                  id={field.name}
-                  name={field.name}
-                  checked={field.state.value}
-                  onCheckedChange={(checked) => field.handleChange(!!checked)}
-                />
-                <FieldLabel htmlFor={field.name} className="font-normal">
-                  Keep me signed in
-                </FieldLabel>
-              </Field>
-            )}
-          </form.Field>
+              )}
+            </form.Field>
 
-          <Field>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
                 <Button type="submit" size="lg" disabled={isSubmitting}>
@@ -221,12 +217,19 @@ export function LoginForm({
                 </Button>
               )}
             </form.Subscribe>
-            <FieldDescription className="text-center">
-              Don&apos;t have an account? <Link href="/signup">Sign up</Link>
-            </FieldDescription>
-          </Field>
-        </FieldGroup>
-      </form>
-    </div>
+          </FieldGroup>
+        </form>
+
+        <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+          Or continue with
+        </FieldSeparator>
+
+        <SocialAuthButtons />
+      </CardContent>
+      <AuthCardFooter>
+        Don&apos;t have an account?{" "}
+        <AuthFooterLink href="/signup">Sign up</AuthFooterLink>
+      </AuthCardFooter>
+    </AuthCard>
   )
 }

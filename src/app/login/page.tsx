@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { AuthTerms } from "@/components/auth-card"
 import { Brand } from "@/components/brand"
 import { LoginForm } from "@/components/login-form"
 
@@ -14,17 +15,7 @@ export default function Page() {
       <div className="flex w-full max-w-sm flex-col gap-8">
         <Brand className="self-center" />
         <LoginForm />
-        <p className="text-center text-xs text-muted-foreground">
-          By continuing, you agree to our{" "}
-          <a href="#" className="underline underline-offset-4 hover:text-foreground">
-            Terms of Service
-          </a>{" "}
-          and{" "}
-          <a href="#" className="underline underline-offset-4 hover:text-foreground">
-            Privacy Policy
-          </a>
-          .
-        </p>
+        <AuthTerms />
       </div>
     </div>
   )

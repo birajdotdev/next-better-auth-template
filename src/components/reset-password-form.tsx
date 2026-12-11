@@ -18,6 +18,7 @@ import {
   AuthCard,
   AuthCardFooter,
   AuthCardHeader,
+  AuthFooterLink,
   BackToLoginLink,
 } from "@/components/auth-card"
 import { FormAlert } from "@/components/form-alert"
@@ -125,12 +126,9 @@ export function ResetPasswordForm({
         </CardContent>
         <AuthCardFooter>
           Didn&apos;t make this change?{" "}
-          <Link
-            href="/forgot-password"
-            className="font-medium text-foreground underline underline-offset-4"
-          >
+          <AuthFooterLink href="/forgot-password">
             Reset it again
-          </Link>
+          </AuthFooterLink>
         </AuthCardFooter>
       </AuthCard>
     )

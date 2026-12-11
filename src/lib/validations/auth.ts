@@ -39,9 +39,6 @@ export const signupSchema = z.object({
   name: z.string().trim().min(1, "Full name is required."),
   email,
   password: newPassword,
-  acceptTerms: z
-    .boolean()
-    .refine((value) => value, "Accept the terms to continue."),
 })
 
 export const forgotPasswordSchema = z.object({ email })
