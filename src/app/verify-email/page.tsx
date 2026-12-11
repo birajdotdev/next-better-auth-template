@@ -1,10 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Suspense } from "react"
-import { CircleCheckIcon, LinkIcon } from "lucide-react"
+import { ArrowRightIcon, Link2OffIcon, ShieldCheckIcon } from "lucide-react"
 
+import { AuthCard, AuthCardFooter, AuthCardHeader } from "@/components/auth-card"
 import { Brand } from "@/components/brand"
 import { Button } from "@/components/ui/button"
+import { CardContent } from "@/components/ui/card"
 
 export const metadata: Metadata = {
   title: "Verify email",
@@ -34,61 +36,50 @@ async function Result({
 
   if (error) {
     return (
-      <Message
-        icon={<LinkIcon className="size-5" aria-hidden="true" />}
-        title={
-          error === "TOKEN_EXPIRED"
-            ? "This link has expired"
-            : "This link isn't valid"
-        }
-        description="Verification links expire after 1 hour. Log in and we'll email you a new one."
-        action={
+      <AuthCard>
+        <AuthCardHeader
+          icon={Link2OffIcon}
+          tone="destructive"
+          title={
+            error === "TOKEN_EXPIRED"
+              ? "This link has expired"
+              : "This link isn't valid"
+          }
+          description="Verification links work once and expire after 1 hour. Log in and we'll email you a new one."
+        />
+        <CardContent className="flex flex-col">
           <Button size="lg" render={<Link href="/login" />}>
-            Log in
+            Log in to get a new link
           </Button>
-        }
-      />
+        </CardContent>
+        <AuthCardFooter>
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/signup"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Sign up
+          </Link>
+        </AuthCardFooter>
+      </AuthCard>
     )
   }
 
   // The proxy sends anyone who isn't signed in on to /login.
   return (
-    <Message
-      icon={<CircleCheckIcon className="size-5" aria-hidden="true" />}
-      title="Email verified"
-      description="Thanks for confirming your email. Your account is ready."
-      action={
+    <AuthCard>
+      <AuthCardHeader
+        icon={ShieldCheckIcon}
+        tone="success"
+        title="Email verified"
+        description="Thanks for confirming your email. Your account is ready to use."
+      />
+      <CardContent className="flex flex-col">
         <Button size="lg" render={<Link href="/dashboard" />}>
           Continue to dashboard
+          <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
         </Button>
-      }
-    />
-  )
-}
-
-function Message({
-  icon,
-  title,
-  description,
-  action,
-}: {
-  icon: React.ReactNode
-  title: string
-  description: string
-  action: React.ReactNode
-}) {
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <span className="flex size-10 items-center justify-center rounded-full bg-muted">
-          {icon}
-        </span>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="text-sm text-muted-foreground" role="status">
-          {description}
-        </p>
-      </div>
-      {action}
-    </div>
+      </CardContent>
+    </AuthCard>
   )
 }

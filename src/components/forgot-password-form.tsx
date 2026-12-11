@@ -3,22 +3,22 @@
 import { useState } from "react"
 import Link from "next/link"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { ArrowLeftIcon } from "lucide-react"
+import { KeyRoundIcon } from "lucide-react"
 
 import { authClient } from "@/lib/auth/client"
 import { forgotPasswordSchema } from "@/lib/validations/auth"
-import { cn } from "@/lib/utils"
 
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  BackToLoginLink,
+} from "@/components/auth-card"
 import { CheckEmail } from "@/components/check-email"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
+import { CardContent } from "@/components/ui/card"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 
@@ -72,87 +72,83 @@ export function ForgotPasswordForm({
     return (
       <CheckEmail
         className={className}
-        actions={
-          <>
-            <Button size="lg" render={<Link href="/login" />}>
-              Back to log in
-            </Button>
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => {
-                form.reset()
-                setSentTo(null)
-              }}
-            >
-              Use a different email
-            </Button>
-          </>
+        description="If an account exists for this address, we've sent a link to reset your password."
+        email={sentTo}
+        emailAction={
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Change email"
+            onClick={() => {
+              form.reset()
+              setSentTo(null)
+            }}
+          >
+            Change
+          </Button>
         }
+        note="The link works once and expires in 1 hour."
+        footer="Can't find it? Check your spam folder."
         {...props}
       >
-        If an account exists for{" "}
-        <span className="font-medium text-foreground">{sentTo}</span>,
-        we&apos;ve sent a link to reset your password. It expires in 1 hour.
+        <Button size="lg" render={<Link href="/login" />}>
+          Back to log in
+        </Button>
       </CheckEmail>
     )
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Forgot your password?
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Enter your email and we&apos;ll send you a link to choose a new one.
-        </p>
-      </div>
+    <AuthCard className={className} {...props}>
+      <AuthCardHeader
+        icon={KeyRoundIcon}
+        title="Forgot your password?"
+        description="Enter the email you signed up with and we'll send you a link to reset it."
+      />
+      <CardContent>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            form.handleSubmit()
+          }}
+        >
+          <FieldGroup className="gap-5">
+            {serverError && <FormAlert message={serverError} />}
 
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          form.handleSubmit()
-        }}
-      >
-        <FieldGroup className="gap-5">
-          {serverError && <FormAlert message={serverError} />}
-
-          <form.Field name="email">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid
-              return (
-                <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    type="email"
-                    autoComplete="email"
-                    placeholder="Enter your email address"
-                    className="h-9"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onValueChange={field.handleChange}
-                    aria-invalid={isInvalid}
-                    aria-describedby={
-                      isInvalid ? `${field.name}-error` : undefined
-                    }
-                  />
-                  {isInvalid && (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
+            <form.Field name="email">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="email"
+                      autoComplete="email"
+                      placeholder="Enter your email address"
+                      className="h-9"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                      aria-describedby={
+                        isInvalid ? `${field.name}-error` : undefined
+                      }
                     />
-                  )}
-                </Field>
-              )
-            }}
-          </form.Field>
+                    {isInvalid && (
+                      <FieldError
+                        id={`${field.name}-error`}
+                        errors={field.state.meta.errors}
+                      />
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
 
-          <Field>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
                 <Button type="submit" size="lg" disabled={isSubmitting}>
@@ -160,15 +156,12 @@ export function ForgotPasswordForm({
                 </Button>
               )}
             </form.Subscribe>
-            <FieldDescription className="text-center">
-              <Link href="/login" className="inline-flex items-center gap-1">
-                <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
-                Back to log in
-              </Link>
-            </FieldDescription>
-          </Field>
-        </FieldGroup>
-      </form>
-    </div>
+          </FieldGroup>
+        </form>
+      </CardContent>
+      <AuthCardFooter>
+        <BackToLoginLink />
+      </AuthCardFooter>
+    </AuthCard>
   )
 }

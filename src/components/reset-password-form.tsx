@@ -3,14 +3,26 @@
 import { useState } from "react"
 import Link from "next/link"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { CircleCheckIcon, LinkIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  CircleCheckIcon,
+  CircleIcon,
+  Link2OffIcon,
+  LockKeyholeIcon,
+} from "lucide-react"
 
 import { authClient } from "@/lib/auth/client"
 import { MIN_PASSWORD_LENGTH, resetPasswordSchema } from "@/lib/validations/auth"
-import { cn } from "@/lib/utils"
 
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  BackToLoginLink,
+} from "@/components/auth-card"
 import { FormAlert } from "@/components/form-alert"
 import { Button } from "@/components/ui/button"
+import { CardContent } from "@/components/ui/card"
 import {
   Field,
   FieldDescription,
@@ -75,131 +87,131 @@ export function ResetPasswordForm({
 
   if (status === "invalid-link") {
     return (
-      <StatusMessage
-        className={className}
-        icon={<LinkIcon className="size-5" aria-hidden="true" />}
-        title="This link has expired"
-        description="Reset links work once and expire after 1 hour. Request a new one to choose a password."
-        action={
+      <AuthCard className={className} {...props}>
+        <AuthCardHeader
+          icon={Link2OffIcon}
+          tone="destructive"
+          title="This link has expired"
+          description="Reset links work once and expire after 1 hour. Request a new one to choose a password."
+          announce
+        />
+        <CardContent className="flex flex-col">
           <Button size="lg" render={<Link href="/forgot-password" />}>
             Request a new link
           </Button>
-        }
-        {...props}
-      />
+        </CardContent>
+        <AuthCardFooter>
+          <BackToLoginLink />
+        </AuthCardFooter>
+      </AuthCard>
     )
   }
 
   if (status === "done") {
     return (
-      <StatusMessage
-        className={className}
-        icon={<CircleCheckIcon className="size-5" aria-hidden="true" />}
-        title="Password updated"
-        description="You've been signed out on all devices. Log in with your new password."
-        action={
+      <AuthCard className={className} {...props}>
+        <AuthCardHeader
+          icon={CircleCheckIcon}
+          tone="success"
+          title="Password updated"
+          description="Your password has been changed and you've been signed out on all devices."
+          announce
+        />
+        <CardContent className="flex flex-col">
           <Button size="lg" render={<Link href="/login" />}>
-            Log in
+            Log in with new password
+            <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
           </Button>
-        }
-        {...props}
-      />
+        </CardContent>
+        <AuthCardFooter>
+          Didn&apos;t make this change?{" "}
+          <Link
+            href="/forgot-password"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Reset it again
+          </Link>
+        </AuthCardFooter>
+      </AuthCard>
     )
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <div className="flex flex-col gap-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Choose a new password
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          You&apos;ll be signed out on all devices once it&apos;s changed.
-        </p>
-      </div>
+    <AuthCard className={className} {...props}>
+      <AuthCardHeader
+        icon={LockKeyholeIcon}
+        title="Choose a new password"
+        description="You'll be signed out on all devices once it's changed."
+      />
+      <CardContent>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            form.handleSubmit()
+          }}
+        >
+          <FieldGroup className="gap-5">
+            {serverError && <FormAlert message={serverError} />}
 
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault()
-          form.handleSubmit()
-        }}
-      >
-        <FieldGroup className="gap-5">
-          {serverError && <FormAlert message={serverError} />}
-
-          <form.Field name="password">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid
-              return (
-                <Field data-invalid={isInvalid || undefined}>
-                  <FieldLabel htmlFor={field.name}>New password</FieldLabel>
-                  <PasswordInput
-                    id={field.name}
-                    name={field.name}
-                    autoComplete="new-password"
-                    placeholder="Create a password"
-                    className="h-9"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onValueChange={field.handleChange}
-                    aria-invalid={isInvalid}
-                    aria-describedby={`${field.name}-${isInvalid ? "error" : "hint"}`}
-                  />
-                  {isInvalid ? (
-                    <FieldError
-                      id={`${field.name}-error`}
-                      errors={field.state.meta.errors}
+            <form.Field name="password">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid
+                return (
+                  <Field data-invalid={isInvalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>New password</FieldLabel>
+                    <PasswordInput
+                      id={field.name}
+                      name={field.name}
+                      autoComplete="new-password"
+                      placeholder="Create a password"
+                      className="h-9"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onValueChange={field.handleChange}
+                      aria-invalid={isInvalid}
+                      aria-describedby={`${field.name}-${isInvalid ? "error" : "hint"}`}
                     />
-                  ) : (
-                    <FieldDescription id={`${field.name}-hint`}>
-                      Must be at least {MIN_PASSWORD_LENGTH} characters.
-                    </FieldDescription>
-                  )}
-                </Field>
-              )
-            }}
-          </form.Field>
+                    {isInvalid ? (
+                      <FieldError
+                        id={`${field.name}-error`}
+                        errors={field.state.meta.errors}
+                      />
+                    ) : (
+                      <FieldDescription
+                        id={`${field.name}-hint`}
+                        className="flex items-center gap-1.5"
+                      >
+                        {field.state.value.length >= MIN_PASSWORD_LENGTH ? (
+                          <CircleCheckIcon
+                            className="size-3.5 text-foreground"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <CircleIcon className="size-3.5" aria-hidden="true" />
+                        )}
+                        At least {MIN_PASSWORD_LENGTH} characters
+                      </FieldDescription>
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Field>
 
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting) => (
-              <Button type="submit" size="lg" disabled={isSubmitting}>
-                {isSubmitting ? <Spinner /> : "Update password"}
-              </Button>
-            )}
-          </form.Subscribe>
-        </FieldGroup>
-      </form>
-    </div>
-  )
-}
-
-function StatusMessage({
-  icon,
-  title,
-  description,
-  action,
-  className,
-  ...props
-}: Omit<React.ComponentProps<"div">, "title"> & {
-  icon: React.ReactNode
-  title: string
-  description: string
-  action: React.ReactNode
-}) {
-  return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <div className="flex flex-col items-center gap-3 text-center">
-        <span className="flex size-10 items-center justify-center rounded-full bg-muted">
-          {icon}
-        </span>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="text-sm text-muted-foreground" role="status">
-          {description}
-        </p>
-      </div>
-      {action}
-    </div>
+            <form.Subscribe selector={(state) => state.isSubmitting}>
+              {(isSubmitting) => (
+                <Button type="submit" size="lg" disabled={isSubmitting}>
+                  {isSubmitting ? <Spinner /> : "Update password"}
+                </Button>
+              )}
+            </form.Subscribe>
+          </FieldGroup>
+        </form>
+      </CardContent>
+      <AuthCardFooter>
+        <BackToLoginLink />
+      </AuthCardFooter>
+    </AuthCard>
   )
 }

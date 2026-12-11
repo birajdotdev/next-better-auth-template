@@ -7,6 +7,7 @@ import { revalidateLogic, useForm } from "@tanstack/react-form"
 import { signUp } from "@/lib/auth/client"
 import { MIN_PASSWORD_LENGTH, signupSchema } from "@/lib/validations/auth"
 import { cn } from "@/lib/utils"
+import { BackToLoginLink } from "@/components/auth-card"
 import {
   CheckEmail,
   ResendVerificationButton,
@@ -98,19 +99,13 @@ export function SignupForm({
     return (
       <CheckEmail
         className={className}
-        actions={
-          <>
-            <ResendVerificationButton email={sentTo} />
-            <Button variant="ghost" size="lg" render={<Link href="/login" />}>
-              Back to log in
-            </Button>
-          </>
-        }
+        description="Follow the link we've sent to verify your email and finish creating your account."
+        email={sentTo}
+        note="The link expires in 1 hour. Check your spam folder if you can't find it."
+        footer={<BackToLoginLink />}
         {...props}
       >
-        We&apos;ve sent a link to{" "}
-        <span className="font-medium text-foreground">{sentTo}</span>. Follow
-        it to verify your email and finish creating your account.
+        <ResendVerificationButton email={sentTo} />
       </CheckEmail>
     )
   }

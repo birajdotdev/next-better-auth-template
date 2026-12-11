@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
 
 import { signIn } from "@/lib/auth/client"
 import { loginSchema } from "@/lib/validations/auth"
@@ -81,23 +81,22 @@ export function LoginForm({
       <CheckEmail
         title="Verify your email"
         className={className}
-        actions={
-          <>
-            <ResendVerificationButton email={unverifiedEmail} />
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={() => setUnverifiedEmail(null)}
-            >
-              Back to log in
-            </Button>
-          </>
+        description="You need to verify your email before you can log in. We've sent a new link to:"
+        email={unverifiedEmail}
+        note="The link expires in 1 hour. Check your spam folder if you can't find it."
+        footer={
+          <Button
+            variant="link"
+            className="h-auto p-0 text-muted-foreground hover:text-foreground"
+            onClick={() => setUnverifiedEmail(null)}
+          >
+            <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
+            Back to log in
+          </Button>
         }
         {...props}
       >
-        You need to verify your email before you can log in. We&apos;ve sent a
-        new link to{" "}
-        <span className="font-medium text-foreground">{unverifiedEmail}</span>.
+        <ResendVerificationButton email={unverifiedEmail} />
       </CheckEmail>
     )
   }

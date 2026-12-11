@@ -1,11 +1,18 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { MailCheckIcon } from "lucide-react"
+import { ClockIcon, MailCheckIcon } from "lucide-react"
 
 import { authClient } from "@/lib/auth/client"
-import { cn } from "@/lib/utils"
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  AuthEmail,
+  AuthNote,
+} from "@/components/auth-card"
 import { Button } from "@/components/ui/button"
+import { CardContent } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 
 /** Better Auth allows 3 sends a minute, so space them out. */
@@ -17,32 +24,42 @@ export function verifyEmailCallbackURL() {
 }
 
 /**
- * Shown after an email with a link has been sent: an icon, a heading, a
- * message naming the address, and the actions passed as children.
+ * Shown after an email with a link has been sent: a heading, a message, the
+ * address it went to, a note, the actions passed as children, and a footer.
  */
 export function CheckEmail({
   title = "Check your email",
+  description,
+  email,
+  emailAction,
+  note,
+  footer,
   children,
-  actions,
-  className,
   ...props
-}: Omit<React.ComponentProps<"div">, "title"> & {
+}: Omit<React.ComponentProps<typeof AuthCard>, "title"> & {
   title?: string
-  actions: React.ReactNode
+  description: React.ReactNode
+  email: string
+  /** A button shown beside the address, such as one to change it. */
+  emailAction?: React.ReactNode
+  note?: React.ReactNode
+  footer?: React.ReactNode
 }) {
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <div className="flex flex-col items-center gap-3 text-center">
-        <span className="flex size-10 items-center justify-center rounded-full bg-muted">
-          <MailCheckIcon className="size-5" aria-hidden="true" />
-        </span>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="text-sm text-muted-foreground" role="status">
-          {children}
-        </p>
-      </div>
-      <div className="flex flex-col gap-3">{actions}</div>
-    </div>
+    <AuthCard {...props}>
+      <AuthCardHeader
+        icon={MailCheckIcon}
+        title={title}
+        description={description}
+        announce
+      />
+      <CardContent className="flex flex-col gap-4">
+        <AuthEmail email={email} action={emailAction} />
+        {note && <AuthNote icon={ClockIcon}>{note}</AuthNote>}
+        {children}
+      </CardContent>
+      {footer && <AuthCardFooter>{footer}</AuthCardFooter>}
+    </AuthCard>
   )
 }
 
