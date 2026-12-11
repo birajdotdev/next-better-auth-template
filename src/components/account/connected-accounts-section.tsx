@@ -3,18 +3,16 @@
 import { Suspense, useEffect, useState } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
+import { refreshAccountSettings } from "@/app/dashboard/account/actions"
 import { authClient } from "@/lib/auth/client"
+import {
+  SECTION_COPY,
+  SettingsPanelBody,
+} from "@/components/account/settings-panel"
 import { FormAlert } from "@/components/form-alert"
 import { PROVIDERS, type ProviderId } from "@/components/social-auth-buttons"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   Item,
   ItemActions,
@@ -28,7 +26,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 
 // `id` is Better Auth's account id, which unlinkAccount takes.
-type LinkedAccount = { id: string; providerId: string }
+export type LinkedAccount = { id: string; providerId: string }
 
 // Codes Better Auth puts in ?error= when linking fails after the redirect.
 const LINK_ERRORS: Record<string, string> = {
@@ -40,7 +38,7 @@ const LINK_ERRORS: Record<string, string> = {
 }
 const DEFAULT_LINK_ERROR = "Could not connect the account. Please try again."
 
-export function ConnectedAccountsCard({
+export function ConnectedAccountsSection({
   accounts,
 }: {
   accounts: LinkedAccount[]
@@ -73,10 +71,12 @@ export function ConnectedAccountsCard({
   async function connect(provider: ProviderId) {
     start(provider)
     // On success the client redirects to the provider, so stay pending.
+    // Coming back is a full page load, which shows the settings as a page
+    // open on this section: ?section= on success, ?error= on failure.
     const { error } = await authClient
       .linkSocial({
         provider,
-        callbackURL: pathname,
+        callbackURL: `${pathname}?section=connections`,
         errorCallbackURL: pathname,
       })
       .catch(() => ({ error: { message: undefined } }))
@@ -99,20 +99,17 @@ export function ConnectedAccountsCard({
       return
     }
     toast.success("Account disconnected.")
-    // Also drops a leftover ?error= from the URL.
-    router.replace(pathname)
-    router.refresh()
+    // Drop a leftover ?error= from the URL. Only the page can have one, so
+    // the dialog never navigates here.
+    if (new URLSearchParams(window.location.search).has("error")) {
+      router.replace(pathname)
+    }
+    await refreshAccountSettings()
   }
 
   return (
-    <Card className="[--card-spacing:--spacing(6)]">
-      <CardHeader>
-        <CardTitle className="font-semibold">Connected accounts</CardTitle>
-        <CardDescription>
-          Sign in faster with an account you already use.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+    <SettingsPanelBody {...SECTION_COPY.connections}>
+      <div className="flex flex-col gap-4">
         {error ? (
           <FormAlert message={error} />
         ) : (
@@ -122,17 +119,14 @@ export function ConnectedAccountsCard({
             </Suspense>
           )
         )}
-        <ItemGroup className="gap-0">
+        <ItemGroup className="gap-3">
           {PROVIDERS.map(({ id, label, Icon }) => {
             const account = accounts.find((a) => a.providerId === id)
             return (
-              <Item
-                key={id}
-                className="gap-4 rounded-none border-0 border-b border-border px-0 py-4 first:pt-0 last:border-b-0 last:pb-0"
-              >
+              <Item key={id} variant="outline" className="gap-3.5">
                 <ItemMedia
                   variant="icon"
-                  className="size-10 rounded-lg border bg-background"
+                  className="size-8 rounded-md border bg-background"
                 >
                   <Icon />
                 </ItemMedia>
@@ -183,8 +177,8 @@ export function ConnectedAccountsCard({
             )
           })}
         </ItemGroup>
-      </CardContent>
-    </Card>
+      </div>
+    </SettingsPanelBody>
   )
 }
 

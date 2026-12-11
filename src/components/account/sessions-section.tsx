@@ -1,20 +1,17 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import { MonitorIcon, SmartphoneIcon } from "lucide-react"
 
+import { refreshAccountSettings } from "@/app/dashboard/account/actions"
 import { authClient } from "@/lib/auth/client"
+import {
+  SECTION_COPY,
+  SettingsPanelBody,
+  SettingsPanelFooter,
+} from "@/components/account/settings-panel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import {
   Item,
   ItemActions,
@@ -27,7 +24,7 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 
-type DeviceSession = {
+export type DeviceSession = {
   id: string
   token: string
   userAgent: string | null
@@ -36,14 +33,13 @@ type DeviceSession = {
   lastActive: string
 }
 
-export function SessionsCard({
+export function SessionsSection({
   sessions,
   currentSessionId,
 }: {
   sessions: DeviceSession[]
   currentSessionId: string
 }) {
-  const router = useRouter()
   // A session id, or "others" for the sign-out-everywhere-else button.
   const [pending, setPending] = useState<string | null>(null)
   const otherCount = sessions.filter((s) => s.id !== currentSessionId).length
@@ -63,58 +59,28 @@ export function SessionsCard({
       return
     }
     toast.success(success)
-    router.refresh()
+    await refreshAccountSettings()
   }
 
   return (
-    <Card className="[--card-spacing:--spacing(6)]">
-      <CardHeader>
-        <CardTitle className="font-semibold">Active sessions</CardTitle>
-        <CardDescription>
-          Devices where you&apos;re signed in. Sign out any you don&apos;t
-          recognize, then change your password.
-        </CardDescription>
-        {otherCount > 0 && (
-          <CardAction>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={pending !== null}
-              onClick={() =>
-                run(
-                  "others",
-                  () => authClient.revokeOtherSessions(),
-                  "Signed out of all other devices."
-                )
-              }
-            >
-              {pending === "others" && <Spinner data-icon="inline-start" />}
-              Sign out all others
-            </Button>
-          </CardAction>
-        )}
-      </CardHeader>
-      <CardContent>
-        <ItemGroup className="gap-0 overflow-hidden rounded-lg border">
+    <>
+      <SettingsPanelBody {...SECTION_COPY.sessions}>
+        <ItemGroup className="gap-3">
           {sessions.map((session) => {
             const isCurrent = session.id === currentSessionId
             const device = describeDevice(session.userAgent)
             return (
-              <Item
-                key={session.id}
-                variant={isCurrent ? "muted" : "default"}
-                className="gap-4 rounded-none border-0 border-b border-border px-4 py-3.5 last:border-b-0"
-              >
+              <Item key={session.id} variant="outline" className="gap-3.5">
                 <ItemMedia
                   variant="icon"
-                  className="size-9 rounded-md border bg-background"
+                  className="size-8 rounded-md border bg-background"
                 >
                   {device.mobile ? <SmartphoneIcon /> : <MonitorIcon />}
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle>
                     {device.label}
-                    {isCurrent && <Badge>This device</Badge>}
+                    {isCurrent && <Badge variant="secondary">This device</Badge>}
                   </ItemTitle>
                   <ItemDescription suppressHydrationWarning>
                     {[
@@ -153,8 +119,27 @@ export function SessionsCard({
             )
           })}
         </ItemGroup>
-      </CardContent>
-    </Card>
+      </SettingsPanelBody>
+      {otherCount > 0 && (
+        <SettingsPanelFooter>
+          <Button
+            variant="outline"
+            className="max-md:h-9"
+            disabled={pending !== null}
+            onClick={() =>
+              run(
+                "others",
+                () => authClient.revokeOtherSessions(),
+                "Signed out of all other devices."
+              )
+            }
+          >
+            {pending === "others" && <Spinner data-icon="inline-start" />}
+            Sign out all other devices
+          </Button>
+        </SettingsPanelFooter>
+      )}
+    </>
   )
 }
 

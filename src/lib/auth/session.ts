@@ -1,8 +1,10 @@
 import "server-only";
-import { cache } from "react";
+import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./server";
+
+export const CURRENT_USER_TAG = "current-user";
 
 export type CurrentUser = {
   id: string;
@@ -12,11 +14,23 @@ export type CurrentUser = {
 };
 
 /**
- * Data Access Layer: the real session check. proxy.ts only looks for the
- * cookie, so every protected page, Server Action and Route Handler must call
- * this. It reads request headers, so call it from inside a <Suspense> boundary.
+ * Data Access Layer: the real session check for pages. proxy.ts only looks
+ * for the cookie, so every protected page must call this. It reads request
+ * headers, so call it from inside a <Suspense> boundary.
+ *
+ * 'use cache: private' keeps the result in this user's browser only, never
+ * in a server cache. It is also what lets Better Auth read the clock to check
+ * the session's expiry while a session-aware prefetch renders the route;
+ * outside a cache scope that read is a "Blocking Route" error.
+ *
+ * A cached result can be up to 5 minutes old in the browser, so Server
+ * Actions and Route Handlers check the session themselves with
+ * auth.api.getSession() instead of calling this.
  */
-export const requireUser = cache(async (): Promise<CurrentUser> => {
+export async function requireUser(): Promise<CurrentUser> {
+  "use cache: private";
+  cacheTag(CURRENT_USER_TAG);
+
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     redirect("/login");
@@ -24,4 +38,4 @@ export const requireUser = cache(async (): Promise<CurrentUser> => {
 
   const { id, name, email, image } = session.user;
   return { id, name, email, image: image ?? null };
-});
+}
