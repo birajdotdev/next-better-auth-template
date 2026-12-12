@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { KeyRoundIcon } from "lucide-react";
@@ -71,6 +71,17 @@ export function ForgotPasswordForm({
       setSentTo(email);
     },
   });
+
+  // With cacheComponents, Next.js hides this page on navigation instead of
+  // unmounting it. Start over whenever it's hidden, so a later visit shows
+  // the form, not "Check your email" for the last address.
+  useLayoutEffect(() => {
+    return () => {
+      setSentTo(null);
+      setServerError(null);
+      form.reset();
+    };
+  }, [form]);
 
   if (sentTo) {
     return (

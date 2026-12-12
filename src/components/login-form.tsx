@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
@@ -113,6 +113,19 @@ export function LoginForm({
       router.refresh();
     },
   });
+
+  // With cacheComponents, Next.js hides this page on navigation instead of
+  // unmounting it, so its state would come back on the next visit: after
+  // logging out, /login would show the finished 2FA step, still verifying.
+  // Start over whenever the page is hidden.
+  useLayoutEffect(() => {
+    return () => {
+      setTwoFactor(null);
+      setUnverifiedEmail(null);
+      setServerError(null);
+      form.reset();
+    };
+  }, [form]);
 
   if (twoFactor) {
     return (

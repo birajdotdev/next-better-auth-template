@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import {
   CheckIcon,
   CopyIcon,
@@ -74,6 +74,21 @@ export function TwoFactorSection({
 }) {
   const [step, setStep] = useState<Step>({ kind: "overview" });
   const toOverview = () => setStep({ kind: "overview" });
+
+  // With cacheComponents, Next.js hides this page on navigation instead of
+  // unmounting it, so a setup key or backup codes would still be on screen
+  // when the user came back. Go back to the overview whenever it's hidden.
+  useLayoutEffect(() => {
+    return () => setStep({ kind: "overview" });
+  }, []);
+
+  // Once the codes show, 2FA is on or the old codes are gone. Fetch the new
+  // status now, so the overview is right even if the user leaves this step
+  // without pressing "I've saved my codes".
+  const showingCodes = step.kind === "codes";
+  useEffect(() => {
+    if (showingCodes) void refreshAccountSettings();
+  }, [showingCodes]);
 
   // Better Auth asks for the password to change 2FA, and the second step
   // only guards email/password sign-in, so accounts without one can't use it.

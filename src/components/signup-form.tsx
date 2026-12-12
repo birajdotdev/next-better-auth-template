@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 
 import { signUp } from "@/lib/auth/client";
@@ -105,6 +105,17 @@ export function SignupForm({
       setSentTo(email);
     },
   });
+
+  // With cacheComponents, Next.js hides this page on navigation instead of
+  // unmounting it. Start over whenever it's hidden, so a later visit shows
+  // the form, not "Check your email" for the last address.
+  useLayoutEffect(() => {
+    return () => {
+      setSentTo(null);
+      setServerError(null);
+      form.reset();
+    };
+  }, [form]);
 
   if (sentTo) {
     return (

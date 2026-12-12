@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   BellIcon,
   CircleUserRoundIcon,
@@ -65,12 +64,13 @@ function initials(name: string) {
 
 export function NavUser({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
-  const router = useRouter();
-
   async function handleSignOut() {
     await signOut();
-    router.push("/login");
-    router.refresh();
+    // A full page load, not router.push: with cacheComponents, Next.js keeps
+    // recently visited pages hidden in the page, state and all, so the next
+    // person to log in on this browser could see this user's account page as
+    // it was left, backup codes included. Loading /login afresh drops them.
+    window.location.replace("/login");
   }
 
   return (
