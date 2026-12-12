@@ -121,7 +121,12 @@ export function ResetPasswordForm({
           announce
         />
         <CardContent className="flex flex-col">
-          <Button size="lg" render={<Link href="/login" />}>
+          {/* A full page load, not <Link>: the reset signed out every
+              device, this browser included. If it was signed in, the tab
+              may still hold /login as prefetched before the reset, a
+              redirect to the dashboard, and would follow it to a cached
+              dashboard whose every request fails. */}
+          <Button size="lg" render={<a href="/login" />}>
             Log in with new password
             <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
           </Button>

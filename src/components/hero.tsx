@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import { headers } from "next/headers";
 import Link from "next/link";
-import { getSessionCookie } from "better-auth/cookies";
 import { ArrowRightIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -26,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { Brand } from "@/components/brand";
 import { CopyCommand } from "@/components/copy-command";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { hasValidSession } from "@/lib/auth/session";
 
 const navLinks = ["Product", "Docs", "Pricing", "Changelog"];
 
@@ -101,11 +100,9 @@ function SiteNav() {
   );
 }
 
-// Only checks that a session cookie is there, so the home page doesn't wait
-// on the database. A stale cookie just means /dashboard sends them to log in.
+// Checks the session rather than trusting the cookie: see hasValidSession.
 async function AccountActions() {
-  const signedIn = getSessionCookie(await headers()) !== null;
-  if (!signedIn) return <SignedOutActions />;
+  if (!(await hasValidSession())) return <SignedOutActions />;
   return (
     <Button render={<Link href="/dashboard" />}>
       Dashboard

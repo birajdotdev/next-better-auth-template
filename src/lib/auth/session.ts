@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSessionCookie } from "better-auth/cookies";
 
 import { auth } from "./server";
 
@@ -44,4 +45,24 @@ export async function requireUser(): Promise<CurrentUser> {
 
   const { id, name, email, image } = session.user;
   return { id, name, email, image: image ?? null };
+}
+
+/**
+ * Whether this request has a live session, for pages that only change what
+ * they offer, such as the home page's Dashboard button. A cookie alone isn't
+ * enough: it stays in the browser after its session ends elsewhere, through
+ * a password reset or "sign out other devices". Requests with no cookie skip
+ * the database. disableRefresh keeps this read-only, since a page can't
+ * write the refreshed cookie. Reads request headers, so call it from inside
+ * a <Suspense> boundary.
+ */
+export async function hasValidSession(): Promise<boolean> {
+  const requestHeaders = await headers();
+  if (getSessionCookie(requestHeaders) === null) return false;
+
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableRefresh: true },
+  });
+  return session !== null;
 }
