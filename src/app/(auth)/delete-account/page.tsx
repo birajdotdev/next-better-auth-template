@@ -10,6 +10,7 @@ import {
   AuthCard,
   AuthCardFooter,
   AuthCardHeader,
+  AuthCardSkeleton,
   AuthFooterLink,
 } from "@/components/auth-card";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function Page({ searchParams }: PageProps<"/delete-account">) {
   return (
-    <Suspense>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <Result searchParams={searchParams} />
     </Suspense>
   );

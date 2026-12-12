@@ -9,6 +9,7 @@ import {
   AuthCard,
   AuthCardFooter,
   AuthCardHeader,
+  AuthCardSkeleton,
   AuthFooterLink,
 } from "@/components/auth-card";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function Page({ searchParams }: PageProps<"/verify-email">) {
   return (
-    <Suspense>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <Result searchParams={searchParams} />
     </Suspense>
   );
@@ -59,7 +60,8 @@ async function Result({
     );
   }
 
-  // The proxy sends anyone who isn't signed in on to /login.
+  // Verifying signs the user in. Anyone who isn't is sent to /login by the
+  // proxy when they continue to the dashboard.
   return (
     <AuthCard>
       <AuthCardHeader

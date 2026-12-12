@@ -5,6 +5,7 @@ import { ArrowLeftIcon, MailIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Card,
+  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -17,6 +18,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { FieldDescription } from "./ui/field";
 
@@ -87,6 +89,29 @@ export function AuthCardHeader({
         {description}
       </CardDescription>
     </CardHeader>
+  );
+}
+
+/**
+ * Stands in for a card that depends on the URL, such as a result read from
+ * ?error=, while it streams in: the same frame, an icon, a heading, two lines
+ * of description and one button, so the page doesn't jump when it arrives.
+ */
+export function AuthCardSkeleton() {
+  return (
+    <AuthCard aria-busy="true">
+      <CardHeader className="justify-items-center">
+        <Skeleton className="mb-2 size-11 rounded-xl" />
+        <Skeleton className="h-7 w-48" />
+        <div className="grid w-full justify-items-center gap-1.5">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-col">
+        <Skeleton className="h-9" />
+      </CardContent>
+    </AuthCard>
   );
 }
 

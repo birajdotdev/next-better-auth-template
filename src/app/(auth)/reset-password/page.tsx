@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { AuthCardSkeleton } from "@/components/auth-card";
 import { ResetPasswordForm } from "@/components/reset-password-form";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Page({ searchParams }: PageProps<"/reset-password">) {
   return (
-    <Suspense>
+    <Suspense fallback={<AuthCardSkeleton />}>
       <Form searchParams={searchParams} />
     </Suspense>
   );
