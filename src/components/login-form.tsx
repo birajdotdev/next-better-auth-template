@@ -2,11 +2,10 @@
 
 import { useLayoutEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 
-import { authClient, signIn } from "@/lib/auth/client";
+import { authClient, openDashboard, signIn } from "@/lib/auth/client";
 import { loginSchema } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
@@ -39,7 +38,6 @@ export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
   // A ?error= left by a failed social sign-in stops applying once the user
   // tries again.
@@ -109,8 +107,7 @@ export function LoginForm({
         return;
       }
 
-      router.push("/dashboard");
-      router.refresh();
+      openDashboard();
     },
   });
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeftIcon,
   KeyRoundIcon,
@@ -11,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { authClient } from "@/lib/auth/client";
+import { authClient, openDashboard } from "@/lib/auth/client";
 import { TWO_FACTOR } from "@/lib/auth/two-factor";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
@@ -81,7 +80,6 @@ export function TwoFactorForm({
   otpSent: boolean;
   onBack: () => void;
 }) {
-  const router = useRouter();
   const hasTotp = methods.includes("totp");
   const hasOtp = methods.includes("otp");
   // Backup codes are made when an authenticator app is set up.
@@ -172,8 +170,7 @@ export function TwoFactorForm({
       return;
     }
     // Stay pending while the dashboard loads.
-    router.push("/dashboard");
-    router.refresh();
+    openDashboard();
   }
 
   if (expired) {

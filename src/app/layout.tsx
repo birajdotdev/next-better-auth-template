@@ -6,6 +6,7 @@ import "./globals.css";
 import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/toast";
+import { SessionWatcher } from "@/components/session-watcher";
 import { ThemeProvider, themeScript } from "@/components/theme-provider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <Toaster>{children}</Toaster>
+          <SessionWatcher />
         </ThemeProvider>
       </body>
     </html>
