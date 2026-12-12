@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js + Better Auth Template
 
-## Getting Started
+A starter for Next.js 16 apps with complete authentication built on [Better Auth](https://better-auth.com), Postgres and Drizzle ORM, plus a dashboard and account settings UI built with shadcn/ui.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Email and password** sign-up and login, with required email verification
+- **Password reset** by emailed link; resetting signs out every device
+- **Social login** with Google and GitHub
+- **Account settings page**: edit profile, change password, manage active sessions, link and unlink social accounts, and delete the account (confirmed by email)
+- **Account-enumeration safe** sign-up: a taken email gets the same response, and its owner is emailed instead
+- **Rate limiting** stored in Postgres, so it holds across serverless instances
+- **Route protection** in `src/proxy.ts`, with a real session check in `requireUser()` (`src/lib/auth/session.ts`)
+- **Transactional email** through Resend; without an API key, emails are printed to the server console in development
+- **Dashboard** with sidebar, charts and a data table, plus light and dark themes
+
+## Stack
+
+Next.js 16 (App Router, React 19, React Compiler) · Better Auth · Drizzle ORM · Postgres (Neon works out of the box) · Resend · Tailwind CSS 4 · shadcn/ui · TanStack Form · Zod · pnpm
+
+## Getting started
+
+1. **Create your repo** with GitHub's **Use this template** button, then clone it and install dependencies:
+
+   ```bash
+   pnpm install
+   ```
+
+2. **Set environment variables.** Copy the example file and fill it in:
+
+   ```bash
+   cp .env.example .env.local
+   pnpm auth:secret   # prints a value for BETTER_AUTH_SECRET
+   ```
+
+   | Variable                                    | Required   | Notes                                                                   |
+   | ------------------------------------------- | ---------- | ----------------------------------------------------------------------- |
+   | `DATABASE_URL`                              | Yes        | Pooled Postgres connection, used at runtime                             |
+   | `DATABASE_URL_UNPOOLED`                     | Yes        | Direct connection, used by drizzle-kit for migrations                   |
+   | `BETTER_AUTH_SECRET`                        | Yes        | At least 32 random characters                                           |
+   | `BETTER_AUTH_URL`                           | Yes        | The app's base URL, e.g. `http://localhost:3000`                        |
+   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/google`              |
+   | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | For GitHub | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/github`              |
+   | `RESEND_API_KEY`                            | Production | Without it, emails are logged to the console in development             |
+   | `EMAIL_FROM`                                | Production | Sender on a domain verified in Resend, e.g. `App <noreply@example.com>` |
+
+3. **Create the database tables:**
+
+   ```bash
+   pnpm db:migrate
+   ```
+
+4. **Start the dev server:**
+
+   ```bash
+   pnpm dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000) and sign up. Without `RESEND_API_KEY`, the verification link appears in the terminal.
+
+## Scripts
+
+| Script               | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`           | Start the dev server                                                |
+| `pnpm build`         | Production build                                                    |
+| `pnpm lint`          | Run ESLint                                                          |
+| `pnpm format`        | Format with Prettier                                                |
+| `pnpm auth:generate` | Regenerate `src/lib/db/schema/auth.ts` from the Better Auth options |
+| `pnpm auth:secret`   | Generate a `BETTER_AUTH_SECRET`                                     |
+| `pnpm db:generate`   | Create a migration from schema changes                              |
+| `pnpm db:migrate`    | Apply migrations                                                    |
+| `pnpm db:push`       | Push the schema straight to the database (handy for prototyping)    |
+
+## Project structure
+
+```
+src/
+├── app/
+│   ├── (auth)/            # login, signup, forgot/reset password, verify email
+│   ├── api/auth/[...all]/ # Better Auth route handler
+│   └── dashboard/         # protected dashboard and account settings
+├── components/            # app components; shadcn/ui primitives in ui/
+├── lib/
+│   ├── auth/              # Better Auth options, server and client instances, session helpers
+│   ├── db/                # Drizzle client, schema and migrations
+│   ├── email.ts           # Resend wrapper and email templates
+│   └── site.ts            # app name and description
+└── proxy.ts               # redirects for protected and auth pages
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Customizing
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Branding:** change the app name and description in `src/lib/site.ts`, and the icons in `public/`.
+- **Auth options and plugins:** edit `src/lib/auth/options.ts`. If a plugin adds tables, run `pnpm auth:generate` and then `pnpm db:generate` to create a migration.
+- **Your own tables:** add them under `src/lib/db/schema/` and export them from `schema/index.ts`. `demo.ts` is a placeholder you can delete.
+- **Social providers:** remove a provider from `socialProviders` in `options.ts` and its button in `src/components/social-auth-buttons.tsx` if you don't need it.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploying
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Any host that runs Next.js works. Set the same environment variables there, with `BETTER_AUTH_URL` as your production URL, and add the production callback URLs to your Google and GitHub OAuth apps. Run `pnpm db:migrate` against the production database before the first deploy.
