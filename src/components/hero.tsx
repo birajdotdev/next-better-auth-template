@@ -1,4 +1,7 @@
+import { Suspense } from "react";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { getSessionCookie } from "better-auth/cookies";
 import { ArrowRightIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -88,13 +91,37 @@ function SiteNav() {
         </div>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="ghost" render={<Link href="/login" />}>
-            Log in
-          </Button>
-          <Button render={<Link href="/signup" />}>Sign up</Button>
+          {/* The rest of the page is static; only this waits for the cookie. */}
+          <Suspense fallback={<SignedOutActions />}>
+            <AccountActions />
+          </Suspense>
         </div>
       </div>
     </header>
+  );
+}
+
+// Only checks that a session cookie is there, so the home page doesn't wait
+// on the database. A stale cookie just means /dashboard sends them to log in.
+async function AccountActions() {
+  const signedIn = getSessionCookie(await headers()) !== null;
+  if (!signedIn) return <SignedOutActions />;
+  return (
+    <Button render={<Link href="/dashboard" />}>
+      Dashboard
+      <ArrowRightIcon data-icon="inline-end" />
+    </Button>
+  );
+}
+
+function SignedOutActions() {
+  return (
+    <>
+      <Button variant="ghost" render={<Link href="/login" />}>
+        Log in
+      </Button>
+      <Button render={<Link href="/signup" />}>Sign up</Button>
+    </>
   );
 }
 

@@ -38,7 +38,7 @@ export function DeleteAccountSection() {
 }
 
 // Nothing is deleted here: Better Auth emails a link, and following it while
-// signed in deletes the account and sends the user to the home page.
+// signed in deletes the account and sends the user to /delete-account.
 function DeleteAccountRow() {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -46,7 +46,7 @@ function DeleteAccountRow() {
   async function requestDeletion() {
     setState("sending");
     const { error } = await authClient
-      .deleteUser({ callbackURL: "/" })
+      .deleteUser({ callbackURL: "/delete-account?status=deleted" })
       .catch(() => ({ error: { message: undefined } }));
 
     if (error) {
