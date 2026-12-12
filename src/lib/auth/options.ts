@@ -51,6 +51,7 @@ export const authOptions = {
         subject: `You already have an account with ${siteConfig.name}`,
         react: createElement(ExistingAccountEmail, {
           name: user.name,
+          email: user.email,
           loginUrl: `${process.env.BETTER_AUTH_URL}/login`,
           resetUrl: `${process.env.BETTER_AUTH_URL}/forgot-password`,
         }),

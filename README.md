@@ -67,6 +67,7 @@ Next.js 16 (App Router, React 19, React Compiler) · Better Auth · Drizzle ORM 
 | `pnpm lint`          | Run ESLint                                                          |
 | `pnpm format`        | Format with Prettier                                                |
 | `pnpm email:dev`     | Preview the email templates at http://localhost:3001                |
+| `pnpm email:icons`   | Regenerate the email icons in `public/email/icons/`                 |
 | `pnpm auth:generate` | Regenerate `src/lib/db/schema/auth.ts` from the Better Auth options |
 | `pnpm auth:secret`   | Generate a `BETTER_AUTH_SECRET`                                     |
 | `pnpm db:generate`   | Create a migration from schema changes                              |
@@ -95,7 +96,7 @@ src/
 
 - **Branding:** change the app name and description in `src/lib/site.ts`, and the icons in `public/`.
 - **Auth options and plugins:** edit `src/lib/auth/options.ts`. If a plugin adds tables, run `pnpm auth:generate` and then `pnpm db:generate` to create a migration.
-- **Emails:** templates live in `src/emails/`, and the logo, colors and footer they share in `src/emails/_components/email-layout.tsx`. Its colors are hex copies of the theme in `globals.css`, because email clients don't support `oklch()` or CSS variables. Run `pnpm email:dev` to preview them; with the app running on port 3000 the logo loads too. To send a new email, add a template with `PreviewProps` and call `sendEmail({ to, subject, react })`.
+- **Emails:** templates live in `src/emails/` and share a shadcn-style card layout and building blocks (buttons, alert, link box) in `src/emails/_components/email-layout.tsx`. Its colors are hex copies of the theme in `globals.css`, because email clients don't support `oklch()` or CSS variables. Icons are PNGs, since Gmail and Outlook don't show SVG: add a Lucide icon to `scripts/email-icons.mts` and run `pnpm email:icons`. Run `pnpm email:dev` to preview the templates; with the app running on port 3000 the logo and icons load too. To send a new email, add a template with `PreviewProps` and call `sendEmail({ to, subject, react })`.
 - **Your own tables:** add them under `src/lib/db/schema/` and export them from `schema/index.ts`. `demo.ts` is a placeholder you can delete.
 - **Social providers:** remove a provider from `socialProviders` in `options.ts` and its button in `src/components/social-auth-buttons.tsx` if you don't need it.
 

@@ -1,9 +1,11 @@
+import { siteConfig } from "@/lib/site";
+
 import {
-  EmailAction,
+  EmailButtons,
   EmailLayout,
-  EmailNote,
   EmailText,
-  Greeting,
+  greetingName,
+  LinkFallback,
 } from "./_components/email-layout";
 
 export type VerifyEmailProps = {
@@ -15,17 +17,21 @@ export default function VerifyEmail({ name, url }: VerifyEmailProps) {
   return (
     <EmailLayout
       preview="Confirm your email address. The link expires in 1 hour."
+      icon="mail-check"
       heading="Verify your email"
+      description={`One click to finish setting up your ${siteConfig.name} account.`}
+      badge={{ icon: "clock", label: "Expires in 1 hour" }}
+      note={{
+        icon: "info",
+        text: "Didn't create an account? You can safely ignore this email.",
+      }}
     >
-      <Greeting name={name} />
       <EmailText>
-        Confirm this is your email address to finish setting up your account.
-        The link expires in 1 hour.
+        Hi {greetingName(name)}, thanks for signing up. Confirm this is your
+        email address and we&apos;ll sign you straight in.
       </EmailText>
-      <EmailAction href={url}>Verify email</EmailAction>
-      <EmailNote>
-        If you didn&apos;t create an account, you can ignore this email.
-      </EmailNote>
+      <EmailButtons buttons={[{ href: url, label: "Verify email" }]} />
+      <LinkFallback href={url} />
     </EmailLayout>
   );
 }

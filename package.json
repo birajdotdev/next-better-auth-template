@@ -14,7 +14,8 @@
     "auth:secret": "auth secret",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "email:dev": "node --env-file-if-exists=.env.local node_modules/react-email/dist/cli/index.mjs dev --dir src/emails --port 3001"
+    "email:dev": "node --env-file-if-exists=.env.local node_modules/react-email/dist/cli/index.mjs dev --dir src/emails --port 3001",
+    "email:icons": "tsx scripts/email-icons.mts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",
@@ -62,6 +63,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

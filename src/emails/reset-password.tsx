@@ -1,9 +1,12 @@
+import { siteConfig } from "@/lib/site";
+
 import {
-  EmailAction,
+  EmailAlert,
+  EmailButtons,
   EmailLayout,
-  EmailNote,
   EmailText,
-  Greeting,
+  greetingName,
+  LinkFallback,
 } from "./_components/email-layout";
 
 export type ResetPasswordEmailProps = {
@@ -18,18 +21,23 @@ export default function ResetPasswordEmail({
   return (
     <EmailLayout
       preview="Choose a new password. The link expires in 1 hour."
+      icon="key-round"
       heading="Reset your password"
+      description={`We got a request to reset the password for your ${siteConfig.name} account.`}
+      badge={{ icon: "clock", label: "Expires in 1 hour" }}
+      note={{
+        icon: "shield-check",
+        text: "Didn't ask for this? Ignore this email and your password stays the same.",
+      }}
     >
-      <Greeting name={name} />
       <EmailText>
-        Use this link to choose a new password. It expires in 1 hour, and
-        resetting your password signs you out on every device.
+        Hi {greetingName(name)}, use the button below to choose a new password.
       </EmailText>
-      <EmailAction href={url}>Reset password</EmailAction>
-      <EmailNote>
-        If you didn&apos;t ask to reset your password, you can ignore this
-        email. Your password won&apos;t change.
-      </EmailNote>
+      <EmailButtons buttons={[{ href: url, label: "Reset password" }]} />
+      <EmailAlert icon="log-in" title="You'll be signed out everywhere">
+        Resetting your password ends every active session, on every device.
+      </EmailAlert>
+      <LinkFallback href={url} />
     </EmailLayout>
   );
 }

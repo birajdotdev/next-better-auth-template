@@ -1,9 +1,12 @@
+import { siteConfig } from "@/lib/site";
+
 import {
-  EmailAction,
+  EmailAlert,
+  EmailButtons,
   EmailLayout,
-  EmailNote,
   EmailText,
-  Greeting,
+  greetingName,
+  LinkFallback,
 } from "./_components/email-layout";
 
 export type DeleteAccountEmailProps = {
@@ -18,21 +21,33 @@ export default function DeleteAccountEmail({
   return (
     <EmailLayout
       preview="Confirm that you want to delete your account. This can't be undone."
+      icon="trash-destructive"
+      tone="destructive"
       heading="Delete your account?"
+      description={`Confirm that you want to permanently delete your ${siteConfig.name} account.`}
+      badge={{ icon: "clock", label: "Expires in 1 hour" }}
+      note={{
+        icon: "shield-check",
+        text: "Didn't ask for this? Ignore this email and consider changing your password.",
+      }}
     >
-      <Greeting name={name} />
       <EmailText>
-        Use this link to permanently delete your account and everything in it.
-        This can&apos;t be undone. The link expires in 1 hour and only works in
-        a browser where you&apos;re logged in.
+        Hi {greetingName(name)}, the link below deletes your account. It only
+        works in a browser where you&apos;re logged in.
       </EmailText>
-      <EmailAction href={url} destructive>
-        Delete my account
-      </EmailAction>
-      <EmailNote>
-        If you didn&apos;t ask to delete your account, ignore this email and
-        consider changing your password.
-      </EmailNote>
+      <EmailAlert
+        icon="alert-destructive"
+        title="This can't be undone"
+        tone="destructive"
+      >
+        Your profile, sessions and connected accounts are removed for good.
+      </EmailAlert>
+      <EmailButtons
+        buttons={[
+          { href: url, label: "Delete my account", variant: "destructive" },
+        ]}
+      />
+      <LinkFallback href={url} />
     </EmailLayout>
   );
 }
