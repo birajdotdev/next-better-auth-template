@@ -7,6 +7,7 @@ import VerifyEmail from "@/emails/verify-email";
 import type { BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 
+import { allowedHosts, appProtocol, appUrl, originFor } from "@/lib/app-url";
 import { sendEmail } from "@/lib/email";
 import { siteConfig } from "@/lib/site";
 
@@ -16,6 +17,15 @@ import { siteConfig } from "@/lib/site";
  * so plugins that add tables are picked up by `pnpm auth:generate`.
  */
 export const authOptions = {
+  // The base URL comes from each request's host, checked against
+  // allowedHosts, so production and preview deployments each get links and
+  // trusted origins of their own. The fallback covers calls with no request,
+  // such as the CLI. See src/lib/app-url.ts.
+  baseURL: {
+    allowedHosts,
+    protocol: appProtocol,
+    fallback: appUrl,
+  },
   emailAndPassword: {
     enabled: true,
     // The link goes to /api/auth/reset-password/<token>, which checks the
@@ -35,25 +45,31 @@ export const authOptions = {
     // form can't be used to find out who has an account.
     requireEmailVerification: true,
     // ...and instead the owner of that email hears about the attempt.
-    onExistingUserSignUp: async ({ user }) => {
+    onExistingUserSignUp: async ({ user }, request) => {
       // The account was never verified, so its owner most likely signed up,
       // missed the email and is trying again: send a fresh link instead.
       if (!user.emailVerified) {
         // Imported here because server.ts imports this file, and the CLI
         // can't load server.ts.
         const { auth } = await import("./server");
-        await auth.api.sendVerificationEmail({ body: { email: user.email } });
+        // Pass the request's headers so the link uses the host the user
+        // signed up on.
+        await auth.api.sendVerificationEmail({
+          body: { email: user.email },
+          headers: request?.headers,
+        });
         return;
       }
 
+      const origin = originFor(request);
       await sendEmail({
         to: user.email,
         subject: `You already have an account with ${siteConfig.name}`,
         react: createElement(ExistingAccountEmail, {
           name: user.name,
           email: user.email,
-          loginUrl: `${process.env.BETTER_AUTH_URL}/login`,
-          resetUrl: `${process.env.BETTER_AUTH_URL}/forgot-password`,
+          loginUrl: `${origin}/login`,
+          resetUrl: `${origin}/forgot-password`,
         }),
       });
     },
@@ -107,7 +123,7 @@ export const authOptions = {
     },
   },
   // Each provider's OAuth app needs the callback URL
-  // <BETTER_AUTH_URL>/api/auth/callback/<provider>.
+  // <app URL>/api/auth/callback/<provider>, for each host it's used on.
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,

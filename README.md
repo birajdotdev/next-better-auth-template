@@ -38,9 +38,9 @@ Next.js 16 (App Router, React 19, React Compiler) · Better Auth · Drizzle ORM 
    | `DATABASE_URL`                              | Yes        | Pooled Postgres connection, used at runtime                                                          |
    | `DATABASE_URL_UNPOOLED`                     | Yes        | Direct connection, used by drizzle-kit for migrations                                                |
    | `BETTER_AUTH_SECRET`                        | Yes        | At least 32 random characters                                                                        |
-   | `BETTER_AUTH_URL`                           | Yes        | The app's base URL, e.g. `http://localhost:3000`                                                     |
-   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/google`                                           |
-   | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | For GitHub | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/github`                                           |
+   | `BETTER_AUTH_URL`                           | No         | The app's URL. Defaults to `http://localhost:3000`; detected on Vercel. Set it on other hosts        |
+   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google | Callback URL: `<app URL>/api/auth/callback/google`                                                   |
+   | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | For GitHub | Callback URL: `<app URL>/api/auth/callback/github`                                                   |
    | `RESEND_API_KEY`                            | Production | Without it, emails are logged to the console in development                                          |
    | `RESEND_EMAIL_DOMAIN`                       | Production | Domain verified in Resend; emails come from `noreply@<domain>`. Set by the Vercel Resend integration |
 
@@ -102,4 +102,4 @@ src/
 
 ## Deploying
 
-Any host that runs Next.js works. Set the same environment variables there, with `BETTER_AUTH_URL` as your production URL, and add the production callback URLs to your Google and GitHub OAuth apps. Run `pnpm db:migrate` against the production database before the first deploy.
+Any host that runs Next.js works. Set the same environment variables there, and add the production callback URLs to your Google and GitHub OAuth apps. On Vercel, leave `BETTER_AUTH_URL` unset: the production domain (your custom domain once you add one) and each deployment's preview URLs are read from Vercel's system environment variables, and auth only answers on those hosts. On other hosts, set `BETTER_AUTH_URL` to your production URL. To sign in with Google or GitHub on a preview, add its callback URL to the OAuth app too. Run `pnpm db:migrate` against the production database before the first deploy.

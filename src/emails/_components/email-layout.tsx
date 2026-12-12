@@ -19,13 +19,15 @@ import {
   type TailwindConfig,
 } from "react-email";
 
+import { appUrl } from "@/lib/app-url";
 import { siteConfig } from "@/lib/site";
 
 // Images need an absolute URL that email clients can reach, so the logo and
 // icons are served by the app itself from public/. Recipients can't load
 // them from localhost, so they only show in real inboxes once the app is
-// deployed. Without a base URL they're left out rather than shown broken.
-const baseUrl = process.env.BETTER_AUTH_URL ?? "";
+// deployed. Previews link the production domain too, which isn't behind
+// Vercel's deployment protection.
+const baseUrl = appUrl;
 
 // The app's light theme in hex: email clients don't understand oklch() or
 // CSS variables. Keep these in step with src/app/globals.css.
