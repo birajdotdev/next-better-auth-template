@@ -1,46 +1,46 @@
-"use client"
+"use client";
 
-import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { BadgeCheckIcon, CircleAlertIcon } from "lucide-react"
+import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { BadgeCheckIcon, CircleAlertIcon } from "lucide-react";
 
-import { refreshAccountSettings } from "@/app/dashboard/account/actions"
-import { authClient } from "@/lib/auth/client"
-import { initials } from "@/lib/utils"
-import { profileSchema } from "@/lib/validations/auth"
-import {
-  SECTION_COPY,
-  SettingsPanelBody,
-  SettingsPanelFooter,
-} from "@/components/account/settings-panel"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth/client";
+import { initials } from "@/lib/utils";
+import { profileSchema } from "@/lib/validations/auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import {
   Item,
   ItemContent,
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item"
-import { Spinner } from "@/components/ui/spinner"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/item";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
+import {
+  SECTION_COPY,
+  SettingsPanelBody,
+  SettingsPanelFooter,
+} from "@/components/account/settings-panel";
+import { refreshAccountSettings } from "@/app/dashboard/account/actions";
 
 const memberSince = new Intl.DateTimeFormat("en", {
   month: "short",
   year: "numeric",
   timeZone: "UTC",
-})
+});
 
 function plural(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
 export function ProfileSection({
@@ -52,43 +52,43 @@ export function ProfileSection({
   signInMethods,
   activeSessions,
 }: {
-  name: string
-  email: string
-  image: string | null
-  emailVerified: boolean
+  name: string;
+  email: string;
+  image: string | null;
+  emailVerified: boolean;
   /** ISO date string. */
-  createdAt: string
-  signInMethods: number
-  activeSessions: number
+  createdAt: string;
+  signInMethods: number;
+  activeSessions: number;
 }) {
   const form = useForm({
     defaultValues: { name },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: profileSchema },
     onSubmit: async ({ value, formApi }) => {
-      const newName = value.name.trim()
+      const newName = value.name.trim();
       const { error } = await authClient
         .updateUser({ name: newName })
-        .catch(() => ({ error: { message: undefined } }))
+        .catch(() => ({ error: { message: undefined } }));
 
       if (error) {
-        toast.error(error.message ?? "Could not save your name.")
-        return
+        toast.error(error.message ?? "Could not save your name.");
+        return;
       }
       // The saved name becomes the new baseline for "unchanged".
-      formApi.reset({ name: newName })
-      toast.success("Name updated.")
-      await refreshAccountSettings()
+      formApi.reset({ name: newName });
+      toast.success("Name updated.");
+      await refreshAccountSettings();
     },
-  })
+  });
 
   return (
     <form
       noValidate
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
-        event.preventDefault()
-        form.handleSubmit()
+        event.preventDefault();
+        form.handleSubmit();
       }}
     >
       <SettingsPanelBody {...SECTION_COPY.profile}>
@@ -127,7 +127,7 @@ export function ProfileSection({
           <form.Field name="name">
             {(field) => {
               const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid
+                field.state.meta.isTouched && !field.state.meta.isValid;
               return (
                 <Field data-invalid={isInvalid || undefined}>
                   <FieldLabel htmlFor="profile-name">Full name</FieldLabel>
@@ -155,7 +155,7 @@ export function ProfileSection({
                     </FieldDescription>
                   )}
                 </Field>
-              )
+              );
             }}
           </form.Field>
           <Field data-disabled>
@@ -191,5 +191,5 @@ export function ProfileSection({
         </form.Subscribe>
       </SettingsPanelFooter>
     </form>
-  )
+  );
 }

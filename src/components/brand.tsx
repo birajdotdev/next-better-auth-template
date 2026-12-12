@@ -1,8 +1,8 @@
-import Link from "next/link"
-import { CommandIcon } from "lucide-react"
+import Link from "next/link";
+import { CommandIcon } from "lucide-react";
 
-import { siteConfig } from "@/lib/site"
-import { cn } from "@/lib/utils"
+import { siteConfig } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 // public/icon.svg, favicon.ico and apple-icon.png draw this same mark.
 export function BrandMark({ className }: { className?: string }) {
@@ -15,7 +15,7 @@ export function BrandMark({ className }: { className?: string }) {
     >
       <CommandIcon className="size-4" aria-hidden="true" />
     </span>
-  )
+  );
 }
 
 export function Brand({ className }: { className?: string }) {
@@ -27,5 +27,5 @@ export function Brand({ className }: { className?: string }) {
       <BrandMark />
       {siteConfig.name}
     </Link>
-  )
+  );
 }

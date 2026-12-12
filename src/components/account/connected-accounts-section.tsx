@@ -1,18 +1,11 @@
-"use client"
+"use client";
 
-import { Suspense, useEffect, useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-import { refreshAccountSettings } from "@/app/dashboard/account/actions"
-import { authClient } from "@/lib/auth/client"
-import {
-  SECTION_COPY,
-  SettingsPanelBody,
-} from "@/components/account/settings-panel"
-import { FormAlert } from "@/components/form-alert"
-import { PROVIDERS, type ProviderId } from "@/components/social-auth-buttons"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth/client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
@@ -21,12 +14,19 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item"
-import { Spinner } from "@/components/ui/spinner"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/item";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
+import {
+  SECTION_COPY,
+  SettingsPanelBody,
+} from "@/components/account/settings-panel";
+import { FormAlert } from "@/components/form-alert";
+import { PROVIDERS, type ProviderId } from "@/components/social-auth-buttons";
+import { refreshAccountSettings } from "@/app/dashboard/account/actions";
 
 // `id` is Better Auth's account id, which unlinkAccount takes.
-export type LinkedAccount = { id: string; providerId: string }
+export type LinkedAccount = { id: string; providerId: string };
 
 // Codes Better Auth puts in ?error= when linking fails after the redirect.
 const LINK_ERRORS: Record<string, string> = {
@@ -35,41 +35,41 @@ const LINK_ERRORS: Record<string, string> = {
     "That account uses a different email address. You can only connect accounts with the same email as this one.",
   account_already_linked_to_different_user:
     "That account is already connected to a different user.",
-}
-const DEFAULT_LINK_ERROR = "Could not connect the account. Please try again."
+};
+const DEFAULT_LINK_ERROR = "Could not connect the account. Please try again.";
 
 export function ConnectedAccountsSection({
   accounts,
 }: {
-  accounts: LinkedAccount[]
+  accounts: LinkedAccount[];
 }) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const [pending, setPending] = useState<ProviderId | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const router = useRouter();
+  const pathname = usePathname();
+  const [pending, setPending] = useState<ProviderId | null>(null);
+  const [error, setError] = useState<string | null>(null);
   // A ?error= from an earlier attempt stops applying once the user acts.
-  const [showCallbackError, setShowCallbackError] = useState(true)
+  const [showCallbackError, setShowCallbackError] = useState(true);
 
   // Going back from the provider can restore the page with buttons disabled.
   useEffect(() => {
     function reset(event: PageTransitionEvent) {
-      if (event.persisted) setPending(null)
+      if (event.persisted) setPending(null);
     }
-    window.addEventListener("pageshow", reset)
-    return () => window.removeEventListener("pageshow", reset)
-  }, [])
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
 
   // Better Auth refuses to remove the only way to sign in.
-  const isOnlySignInMethod = accounts.length <= 1
+  const isOnlySignInMethod = accounts.length <= 1;
 
   function start(provider: ProviderId) {
-    setPending(provider)
-    setError(null)
-    setShowCallbackError(false)
+    setPending(provider);
+    setError(null);
+    setShowCallbackError(false);
   }
 
   async function connect(provider: ProviderId) {
-    start(provider)
+    start(provider);
     // On success the client redirects to the provider, so stay pending.
     // Coming back is a full page load of the account page, scrolled to this
     // section: ?section= on success, ?error= on failure.
@@ -79,31 +79,31 @@ export function ConnectedAccountsSection({
         callbackURL: `${pathname}?section=connections`,
         errorCallbackURL: pathname,
       })
-      .catch(() => ({ error: { message: undefined } }))
+      .catch(() => ({ error: { message: undefined } }));
 
     if (error) {
-      setError(error.message ?? DEFAULT_LINK_ERROR)
-      setPending(null)
+      setError(error.message ?? DEFAULT_LINK_ERROR);
+      setPending(null);
     }
   }
 
   async function disconnect(provider: ProviderId, account: LinkedAccount) {
-    start(provider)
+    start(provider);
     const { error } = await authClient
       .unlinkAccount({ accountId: account.id })
-      .catch(() => ({ error: { message: undefined } }))
-    setPending(null)
+      .catch(() => ({ error: { message: undefined } }));
+    setPending(null);
 
     if (error) {
-      setError(error.message ?? "Could not disconnect the account.")
-      return
+      setError(error.message ?? "Could not disconnect the account.");
+      return;
     }
-    toast.success("Account disconnected.")
+    toast.success("Account disconnected.");
     // Drop a leftover ?error= from the URL.
     if (new URLSearchParams(window.location.search).has("error")) {
-      router.replace(pathname)
+      router.replace(pathname);
     }
-    await refreshAccountSettings()
+    await refreshAccountSettings();
   }
 
   return (
@@ -120,7 +120,7 @@ export function ConnectedAccountsSection({
         )}
         <ItemGroup className="gap-3">
           {PROVIDERS.map(({ id, label, Icon }) => {
-            const account = accounts.find((a) => a.providerId === id)
+            const account = accounts.find((a) => a.providerId === id);
             return (
               <Item key={id} variant="outline" className="gap-3.5">
                 <ItemMedia
@@ -173,16 +173,16 @@ export function ConnectedAccountsSection({
                   )}
                 </ItemActions>
               </Item>
-            )
+            );
           })}
         </ItemGroup>
       </div>
     </SettingsPanelBody>
-  )
+  );
 }
 
 function LinkCallbackError() {
-  const error = useSearchParams().get("error")
-  if (!error) return null
-  return <FormAlert message={LINK_ERRORS[error] ?? DEFAULT_LINK_ERROR} />
+  const error = useSearchParams().get("error");
+  if (!error) return null;
+  return <FormAlert message={LINK_ERRORS[error] ?? DEFAULT_LINK_ERROR} />;
 }

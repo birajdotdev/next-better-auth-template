@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import { MoonIcon, SunIcon } from "lucide-react"
+import { MoonIcon, SunIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { useTheme } from "@/components/theme-provider"
+import { Button } from "@/components/ui/button";
+import { useTheme } from "@/components/theme-provider";
 
 export function ThemeToggle() {
-  const { toggleTheme } = useTheme()
+  const { toggleTheme } = useTheme();
 
   return (
     <Button
@@ -20,5 +20,5 @@ export function ThemeToggle() {
       <MoonIcon className="hidden dark:block" />
       <span className="sr-only">Toggle theme</span>
     </Button>
-  )
+  );
 }

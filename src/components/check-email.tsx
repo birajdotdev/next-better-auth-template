@@ -1,22 +1,22 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { ClockIcon, MailCheckIcon } from "lucide-react"
+import { useEffect, useState } from "react";
+import { ClockIcon, MailCheckIcon } from "lucide-react";
 
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/lib/auth/client";
+import { Button } from "@/components/ui/button";
+import { CardContent } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
 import {
   AuthCard,
   AuthCardFooter,
   AuthCardHeader,
   AuthEmail,
   AuthNote,
-} from "@/components/auth-card"
-import { Button } from "@/components/ui/button"
-import { CardContent } from "@/components/ui/card"
-import { Spinner } from "@/components/ui/spinner"
+} from "@/components/auth-card";
 
 /** Better Auth allows 3 sends a minute, so space them out. */
-const RESEND_COOLDOWN_SECONDS = 30
+const RESEND_COOLDOWN_SECONDS = 30;
 
 /**
  * Shown after an email with a link has been sent: a heading, a message, the
@@ -32,13 +32,13 @@ export function CheckEmail({
   children,
   ...props
 }: Omit<React.ComponentProps<typeof AuthCard>, "title"> & {
-  title?: string
-  description: React.ReactNode
-  email: string
+  title?: string;
+  description: React.ReactNode;
+  email: string;
   /** A button shown beside the address, such as one to change it. */
-  emailAction?: React.ReactNode
-  note?: React.ReactNode
-  footer?: React.ReactNode
+  emailAction?: React.ReactNode;
+  note?: React.ReactNode;
+  footer?: React.ReactNode;
 }) {
   return (
     <AuthCard {...props}>
@@ -55,13 +55,13 @@ export function CheckEmail({
       </CardContent>
       {footer && <AuthCardFooter>{footer}</AuthCardFooter>}
     </AuthCard>
-  )
+  );
 }
 
 type ResendState =
   | { kind: "idle" }
   | { kind: "sending" }
-  | { kind: "cooldown"; secondsLeft: number; message: string }
+  | { kind: "cooldown"; secondsLeft: number; message: string };
 
 /** Sends another verification link, then waits before allowing another. */
 export function ResendVerificationButton({ email }: { email: string }) {
@@ -70,27 +70,27 @@ export function ResendVerificationButton({ email }: { email: string }) {
     kind: "cooldown",
     secondsLeft: RESEND_COOLDOWN_SECONDS,
     message: "",
-  })
+  });
 
-  const cooling = state.kind === "cooldown" && state.secondsLeft > 0
+  const cooling = state.kind === "cooldown" && state.secondsLeft > 0;
   useEffect(() => {
-    if (!cooling) return
+    if (!cooling) return;
     const timer = setInterval(() => {
       setState((current) =>
         current.kind === "cooldown"
           ? { ...current, secondsLeft: Math.max(current.secondsLeft - 1, 0) }
           : current
-      )
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [cooling])
+      );
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooling]);
 
   async function resend() {
-    setState({ kind: "sending" })
+    setState({ kind: "sending" });
     const { error } = await authClient
       .sendVerificationEmail({ email })
       // A network failure throws instead of returning an error.
-      .catch(() => ({ error: { status: 0 } }))
+      .catch(() => ({ error: { status: 0 } }));
 
     setState({
       kind: "cooldown",
@@ -100,7 +100,7 @@ export function ResendVerificationButton({ email }: { email: string }) {
         : error.status === 429
           ? "Too many requests. Wait a minute, then try again."
           : "Could not send the email. Please try again.",
-    })
+    });
   }
 
   return (
@@ -126,5 +126,5 @@ export function ResendVerificationButton({ email }: { email: string }) {
         {state.kind === "cooldown" ? state.message : ""}
       </p>
     </div>
-  )
+  );
 }

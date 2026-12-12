@@ -1,42 +1,72 @@
-import Link from "next/link"
-import { ArrowRightIcon, ChevronDownIcon, PlusIcon } from "lucide-react"
+import Link from "next/link";
+import { ArrowRightIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
 
-import { Brand } from "@/components/brand"
-import { CopyCommand } from "@/components/copy-command"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Brand } from "@/components/brand";
+import { CopyCommand } from "@/components/copy-command";
+import { ThemeToggle } from "@/components/theme-toggle";
 
-const navLinks = ["Product", "Docs", "Pricing", "Changelog"]
+const navLinks = ["Product", "Docs", "Pricing", "Changelog"];
 
 const notifications = [
-  { id: "updates", label: "Product updates", description: "New features and releases.", on: true },
-  { id: "security", label: "Security alerts", description: "Sign-ins from new devices.", on: true },
-  { id: "marketing", label: "Marketing emails", description: "Tips, offers and news.", on: false },
-]
+  {
+    id: "updates",
+    label: "Product updates",
+    description: "New features and releases.",
+    on: true,
+  },
+  {
+    id: "security",
+    label: "Security alerts",
+    description: "Sign-ins from new devices.",
+    on: true,
+  },
+  {
+    id: "marketing",
+    label: "Marketing emails",
+    description: "Tips, offers and news.",
+    on: false,
+  },
+];
 
 const members = [
-  { initials: "SD", name: "Sofia Davis", email: "m@example.com", role: "Owner" },
-  { initials: "JL", name: "Jackson Lee", email: "p@example.com", role: "Member" },
-  { initials: "IN", name: "Isabella Nguyen", email: "i@example.com", role: "Member" },
-]
+  {
+    initials: "SD",
+    name: "Sofia Davis",
+    email: "m@example.com",
+    role: "Owner",
+  },
+  {
+    initials: "JL",
+    name: "Jackson Lee",
+    email: "p@example.com",
+    role: "Member",
+  },
+  {
+    initials: "IN",
+    name: "Isabella Nguyen",
+    email: "i@example.com",
+    role: "Member",
+  },
+];
 
 function SiteNav() {
   return (
@@ -65,7 +95,7 @@ function SiteNav() {
         </div>
       </div>
     </header>
-  )
+  );
 }
 
 function SignupCard() {
@@ -73,7 +103,9 @@ function SignupCard() {
     <Card>
       <CardHeader>
         <CardTitle>Create an account</CardTitle>
-        <CardDescription>Enter your email below to create your account.</CardDescription>
+        <CardDescription>
+          Enter your email below to create your account.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form>
@@ -93,7 +125,7 @@ function SignupCard() {
         </form>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 function NotificationsCard() {
@@ -121,7 +153,7 @@ function NotificationsCard() {
         ))}
       </CardContent>
     </Card>
-  )
+  );
 }
 
 function TeamCard() {
@@ -141,9 +173,16 @@ function TeamCard() {
               <p className="truncate font-medium">{m.name}</p>
               <p className="truncate text-muted-foreground">{m.email}</p>
             </div>
-            <Button variant="outline" size="sm" aria-label={`Role for ${m.name}: ${m.role}`}>
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={`Role for ${m.name}: ${m.role}`}
+            >
               {m.role}
-              <ChevronDownIcon data-icon="inline-end" className="text-muted-foreground" />
+              <ChevronDownIcon
+                data-icon="inline-end"
+                className="text-muted-foreground"
+              />
             </Button>
           </div>
         ))}
@@ -153,7 +192,7 @@ function TeamCard() {
         </Button>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 export function Hero() {
@@ -167,7 +206,9 @@ export function Hero() {
             className="h-7 gap-2 rounded-full py-0 pr-3 pl-1 text-[13px]"
             render={<a href="#" />}
           >
-            <span className="rounded-full bg-muted px-2 py-0.5 text-xs">New</span>
+            <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+              New
+            </span>
             Introducing blocks for every page
             <ArrowRightIcon data-icon="inline-end" />
           </Badge>
@@ -177,12 +218,17 @@ export function Hero() {
           </h1>
 
           <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-            Beautifully designed, accessible components you copy into your app and make
-            your own. Open source, open code, and built to be customized.
+            Beautifully designed, accessible components you copy into your app
+            and make your own. Open source, open code, and built to be
+            customized.
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button size="lg" className="h-11 px-5" render={<Link href="/signup" />}>
+            <Button
+              size="lg"
+              className="h-11 px-5"
+              render={<Link href="/signup" />}
+            >
               Get started
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
@@ -210,5 +256,5 @@ export function Hero() {
         </section>
       </main>
     </div>
-  )
+  );
 }

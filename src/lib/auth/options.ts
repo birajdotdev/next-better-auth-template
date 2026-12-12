@@ -1,6 +1,6 @@
+import { after } from "next/server";
 import type { BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { after } from "next/server";
 
 import { linkEmail, sendEmail } from "@/lib/email";
 
@@ -20,9 +20,11 @@ export const authOptions = {
         subject: "Reset your password",
         ...linkEmail({
           name: user.name,
-          intro: "Use this link to choose a new password. It expires in 1 hour.",
+          intro:
+            "Use this link to choose a new password. It expires in 1 hour.",
           link: { label: "Reset your password", url },
-          outro: "If you didn't ask to reset your password, you can ignore this email.",
+          outro:
+            "If you didn't ask to reset your password, you can ignore this email.",
         }),
       });
     },
@@ -52,7 +54,10 @@ export const authOptions = {
           name: user.name,
           intro:
             "Someone tried to create an account with this email address, but you already have one. Log in instead, or reset your password if you've forgotten it.",
-          link: { label: "Log in", url: `${process.env.BETTER_AUTH_URL}/login` },
+          link: {
+            label: "Log in",
+            url: `${process.env.BETTER_AUTH_URL}/login`,
+          },
           outro: "If this wasn't you, you can ignore this email.",
         }),
       });

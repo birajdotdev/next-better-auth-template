@@ -1,17 +1,11 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { MonitorIcon, SmartphoneIcon } from "lucide-react"
+import { useState } from "react";
+import { MonitorIcon, SmartphoneIcon } from "lucide-react";
 
-import { refreshAccountSettings } from "@/app/dashboard/account/actions"
-import { authClient } from "@/lib/auth/client"
-import {
-  SECTION_COPY,
-  SettingsPanelBody,
-  SettingsPanelFooter,
-} from "@/components/account/settings-panel"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth/client";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
@@ -20,46 +14,52 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item"
-import { Spinner } from "@/components/ui/spinner"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/item";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
+import {
+  SECTION_COPY,
+  SettingsPanelBody,
+  SettingsPanelFooter,
+} from "@/components/account/settings-panel";
+import { refreshAccountSettings } from "@/app/dashboard/account/actions";
 
 export type DeviceSession = {
-  id: string
-  token: string
-  userAgent: string | null
-  ipAddress: string | null
+  id: string;
+  token: string;
+  userAgent: string | null;
+  ipAddress: string | null;
   /** ISO date string. */
-  lastActive: string
-}
+  lastActive: string;
+};
 
 export function SessionsSection({
   sessions,
   currentSessionId,
 }: {
-  sessions: DeviceSession[]
-  currentSessionId: string
+  sessions: DeviceSession[];
+  currentSessionId: string;
 }) {
   // A session id, or "others" for the sign-out-everywhere-else button.
-  const [pending, setPending] = useState<string | null>(null)
-  const otherCount = sessions.filter((s) => s.id !== currentSessionId).length
+  const [pending, setPending] = useState<string | null>(null);
+  const otherCount = sessions.filter((s) => s.id !== currentSessionId).length;
 
   async function run(
     key: string,
     action: () => Promise<{ error: { message?: string } | null }>,
     success: string
   ) {
-    setPending(key)
+    setPending(key);
     const { error } = await action().catch(() => ({
       error: { message: undefined },
-    }))
-    setPending(null)
+    }));
+    setPending(null);
     if (error) {
-      toast.error(error.message ?? "Could not sign out the device.")
-      return
+      toast.error(error.message ?? "Could not sign out the device.");
+      return;
     }
-    toast.success(success)
-    await refreshAccountSettings()
+    toast.success(success);
+    await refreshAccountSettings();
   }
 
   return (
@@ -67,8 +67,8 @@ export function SessionsSection({
       <SettingsPanelBody {...SECTION_COPY.sessions}>
         <ItemGroup className="gap-3">
           {sessions.map((session) => {
-            const isCurrent = session.id === currentSessionId
-            const device = describeDevice(session.userAgent)
+            const isCurrent = session.id === currentSessionId;
+            const device = describeDevice(session.userAgent);
             return (
               <Item key={session.id} variant="outline" className="gap-3.5">
                 <ItemMedia
@@ -80,7 +80,9 @@ export function SessionsSection({
                 <ItemContent>
                   <ItemTitle>
                     {device.label}
-                    {isCurrent && <Badge variant="secondary">This device</Badge>}
+                    {isCurrent && (
+                      <Badge variant="secondary">This device</Badge>
+                    )}
                   </ItemTitle>
                   <ItemDescription suppressHydrationWarning>
                     {[
@@ -116,7 +118,7 @@ export function SessionsSection({
                   </ItemActions>
                 )}
               </Item>
-            )
+            );
           })}
         </ItemGroup>
       </SettingsPanelBody>
@@ -140,21 +142,20 @@ export function SessionsSection({
         </SettingsPanelFooter>
       )}
     </>
-  )
+  );
 }
 
 // Enough to tell devices apart, not a full user-agent parser.
 function describeDevice(userAgent: string | null) {
-  if (!userAgent) return { label: "Unknown device", mobile: false }
+  if (!userAgent) return { label: "Unknown device", mobile: false };
 
-  const browser =
-    [
-      [/Edg\//, "Edge"],
-      [/OPR\/|Opera/, "Opera"],
-      [/Firefox\//, "Firefox"],
-      [/Chrome\//, "Chrome"],
-      [/Safari\//, "Safari"],
-    ] as const
+  const browser = [
+    [/Edg\//, "Edge"],
+    [/OPR\/|Opera/, "Opera"],
+    [/Firefox\//, "Firefox"],
+    [/Chrome\//, "Chrome"],
+    [/Safari\//, "Safari"],
+  ] as const;
   const os = [
     [/iPhone|iPad/, "iOS"],
     [/Android/, "Android"],
@@ -162,31 +163,31 @@ function describeDevice(userAgent: string | null) {
     [/Windows/, "Windows"],
     [/CrOS/, "ChromeOS"],
     [/Linux/, "Linux"],
-  ] as const
+  ] as const;
 
-  const browserName = browser.find(([pattern]) => pattern.test(userAgent))?.[1]
-  const osName = os.find(([pattern]) => pattern.test(userAgent))?.[1]
+  const browserName = browser.find(([pattern]) => pattern.test(userAgent))?.[1];
+  const osName = os.find(([pattern]) => pattern.test(userAgent))?.[1];
   const label =
     browserName && osName
       ? `${browserName} on ${osName}`
-      : (browserName ?? osName ?? "Unknown device")
+      : (browserName ?? osName ?? "Unknown device");
 
-  return { label, mobile: /Mobi|Android|iPhone|iPad/.test(userAgent) }
+  return { label, mobile: /Mobi|Android|iPhone|iPad/.test(userAgent) };
 }
 
-const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
+const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 function formatRelative(iso: string) {
-  const seconds = (new Date(iso).getTime() - Date.now()) / 1000
+  const seconds = (new Date(iso).getTime() - Date.now()) / 1000;
   const units = [
     ["day", 86400],
     ["hour", 3600],
     ["minute", 60],
-  ] as const
+  ] as const;
   for (const [unit, size] of units) {
     if (Math.abs(seconds) >= size) {
-      return relativeTime.format(Math.round(seconds / size), unit)
+      return relativeTime.format(Math.round(seconds / size), unit);
     }
   }
-  return "just now"
+  return "just now";
 }

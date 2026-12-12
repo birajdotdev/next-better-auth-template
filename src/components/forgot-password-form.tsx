@@ -1,34 +1,38 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { KeyRoundIcon } from "lucide-react"
+import { useState } from "react";
+import Link from "next/link";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { KeyRoundIcon } from "lucide-react";
 
-import { authClient } from "@/lib/auth/client"
-import { forgotPasswordSchema } from "@/lib/validations/auth"
-
+import { authClient } from "@/lib/auth/client";
+import { forgotPasswordSchema } from "@/lib/validations/auth";
+import { Button } from "@/components/ui/button";
+import { CardContent } from "@/components/ui/card";
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import {
   AuthCard,
   AuthCardFooter,
   AuthCardHeader,
   BackToLoginLink,
-} from "@/components/auth-card"
-import { CheckEmail } from "@/components/check-email"
-import { FormAlert } from "@/components/form-alert"
-import { Button } from "@/components/ui/button"
-import { CardContent } from "@/components/ui/card"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { Spinner } from "@/components/ui/spinner"
+} from "@/components/auth-card";
+import { CheckEmail } from "@/components/check-email";
+import { FormAlert } from "@/components/form-alert";
 
 export function ForgotPasswordForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const [serverError, setServerError] = useState<string | null>(null)
+  const [serverError, setServerError] = useState<string | null>(null);
   // The address a link was sent to, once the request succeeds.
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const form = useForm({
     defaultValues: { email: "" },
@@ -36,14 +40,14 @@ export function ForgotPasswordForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: forgotPasswordSchema },
     onSubmitInvalid: () => {
-      setServerError(null)
+      setServerError(null);
       requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-      })
+        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
     },
     onSubmit: async ({ value }) => {
-      setServerError(null)
-      const email = value.email.trim()
+      setServerError(null);
+      const email = value.email.trim();
 
       // The response is the same whether or not the account exists, so this
       // page can't be used to find out who has one.
@@ -53,20 +57,20 @@ export function ForgotPasswordForm({
           redirectTo: `${window.location.origin}/reset-password`,
         })
         // A network failure throws instead of returning an error.
-        .catch(() => ({ error: { status: 0, message: undefined } }))
+        .catch(() => ({ error: { status: 0, message: undefined } }));
 
       if (error) {
         setServerError(
           error.status === 429
             ? "Too many requests. Wait a minute, then try again."
             : (error.message ?? "Could not send the email. Please try again.")
-        )
-        return
+        );
+        return;
       }
 
-      setSentTo(email)
+      setSentTo(email);
     },
-  })
+  });
 
   if (sentTo) {
     return (
@@ -80,8 +84,8 @@ export function ForgotPasswordForm({
             size="sm"
             aria-label="Change email"
             onClick={() => {
-              form.reset()
-              setSentTo(null)
+              form.reset();
+              setSentTo(null);
             }}
           >
             Change
@@ -95,7 +99,7 @@ export function ForgotPasswordForm({
           Back to log in
         </Button>
       </CheckEmail>
-    )
+    );
   }
 
   return (
@@ -109,8 +113,8 @@ export function ForgotPasswordForm({
         <form
           noValidate
           onSubmit={(event) => {
-            event.preventDefault()
-            form.handleSubmit()
+            event.preventDefault();
+            form.handleSubmit();
           }}
         >
           <FieldGroup className="gap-5">
@@ -119,7 +123,7 @@ export function ForgotPasswordForm({
             <form.Field name="email">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid || undefined}>
                     <FieldLabel htmlFor={field.name}>Email</FieldLabel>
@@ -145,7 +149,7 @@ export function ForgotPasswordForm({
                       />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
 
@@ -163,5 +167,5 @@ export function ForgotPasswordForm({
         <BackToLoginLink />
       </AuthCardFooter>
     </AuthCard>
-  )
+  );
 }

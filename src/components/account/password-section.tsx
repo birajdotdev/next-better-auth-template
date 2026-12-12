@@ -1,25 +1,17 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { MailCheckIcon } from "lucide-react"
+import { useState } from "react";
+import Link from "next/link";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { MailCheckIcon } from "lucide-react";
 
-import { refreshAccountSettings } from "@/app/dashboard/account/actions"
-import { authClient } from "@/lib/auth/client"
+import { authClient } from "@/lib/auth/client";
 import {
   changePasswordSchema,
   MIN_PASSWORD_LENGTH,
-} from "@/lib/validations/auth"
-import {
-  SECTION_COPY,
-  SettingsPanelBody,
-  SettingsPanelFooter,
-} from "@/components/account/settings-panel"
-import { FormAlert } from "@/components/form-alert"
-import { PasswordInput } from "@/components/password-input"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+} from "@/lib/validations/auth";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
   FieldContent,
@@ -28,26 +20,34 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/components/ui/field"
-import { Spinner } from "@/components/ui/spinner"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
+import {
+  SECTION_COPY,
+  SettingsPanelBody,
+  SettingsPanelFooter,
+} from "@/components/account/settings-panel";
+import { FormAlert } from "@/components/form-alert";
+import { PasswordInput } from "@/components/password-input";
+import { refreshAccountSettings } from "@/app/dashboard/account/actions";
 
 export function PasswordSection({
   hasPassword,
   email,
 }: {
-  hasPassword: boolean
-  email: string
+  hasPassword: boolean;
+  email: string;
 }) {
   return hasPassword ? (
     <ChangePassword email={email} />
   ) : (
     <SetPassword email={email} />
-  )
+  );
 }
 
 function ChangePassword({ email }: { email: string }) {
-  const [serverError, setServerError] = useState<string | null>(null)
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm({
     defaultValues: {
@@ -59,32 +59,32 @@ function ChangePassword({ email }: { email: string }) {
     validators: { onDynamic: changePasswordSchema },
     onSubmitInvalid: () => setServerError(null),
     onSubmit: async ({ value, formApi }) => {
-      setServerError(null)
+      setServerError(null);
       const { error } = await authClient
         .changePassword(value)
-        .catch(() => ({ error: { message: undefined } }))
+        .catch(() => ({ error: { message: undefined } }));
 
       if (error) {
-        setServerError(error.message ?? "Could not change your password.")
-        return
+        setServerError(error.message ?? "Could not change your password.");
+        return;
       }
-      formApi.reset()
+      formApi.reset();
       toast.success(
         value.revokeOtherSessions
           ? "Password changed. Your other devices were signed out."
           : "Password changed."
-      )
-      await refreshAccountSettings()
+      );
+      await refreshAccountSettings();
     },
-  })
+  });
 
   return (
     <form
       noValidate
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(event) => {
-        event.preventDefault()
-        form.handleSubmit()
+        event.preventDefault();
+        form.handleSubmit();
       }}
     >
       <SettingsPanelBody {...SECTION_COPY.password}>
@@ -108,8 +108,8 @@ function ChangePassword({ email }: { email: string }) {
               <form.Field key={name} name={name}>
                 {(field) => {
                   const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
-                  const id = `password-${name}`
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+                  const id = `password-${name}`;
                   return (
                     <Field data-invalid={isInvalid || undefined}>
                       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -122,9 +122,7 @@ function ChangePassword({ email }: { email: string }) {
                         onBlur={field.handleBlur}
                         onValueChange={field.handleChange}
                         aria-invalid={isInvalid}
-                        aria-describedby={
-                          isInvalid ? `${id}-error` : undefined
-                        }
+                        aria-describedby={isInvalid ? `${id}-error` : undefined}
                       />
                       {isInvalid ? (
                         <FieldError
@@ -139,7 +137,7 @@ function ChangePassword({ email }: { email: string }) {
                         )
                       )}
                     </Field>
-                  )
+                  );
                 }}
               </form.Field>
             ))}
@@ -189,29 +187,29 @@ function ChangePassword({ email }: { email: string }) {
         </form.Subscribe>
       </SettingsPanelFooter>
     </form>
-  )
+  );
 }
 
 // Accounts created with Google or GitHub have no password. Setting one goes
 // through the password-reset email, which proves the user owns the address.
 function SetPassword({ email }: { email: string }) {
-  const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
 
   async function sendLink() {
-    setState("sending")
+    setState("sending");
     const { error } = await authClient
       .requestPasswordReset({
         email,
         redirectTo: `${window.location.origin}/reset-password`,
       })
-      .catch(() => ({ error: { message: undefined } }))
+      .catch(() => ({ error: { message: undefined } }));
 
     if (error) {
-      toast.error(error.message ?? "Could not send the email.")
-      setState("idle")
-      return
+      toast.error(error.message ?? "Could not send the email.");
+      setState("idle");
+      return;
     }
-    setState("sent")
+    setState("sent");
   }
 
   return (
@@ -243,5 +241,5 @@ function SetPassword({ email }: { email: string }) {
         )}
       </SettingsPanelFooter>
     </>
-  )
+  );
 }

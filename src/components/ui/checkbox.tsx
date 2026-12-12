@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 import {
   CheckboxIndicator,
   Checkbox as CheckboxPrimitive,
-} from "@ui-sdk/react/checkbox"
-import { cn } from "cn"
-import { CheckIcon } from "lucide-react"
+} from "@ui-sdk/react/checkbox";
+import { cn } from "cn";
+import { CheckIcon } from "lucide-react";
 
 function Checkbox({
   className,
@@ -21,11 +21,10 @@ function Checkbox({
       {...props}
     >
       <CheckboxIndicator className="grid place-content-center text-current transition-none [&>svg]:size-3.5">
-        <CheckIcon
-        />
+        <CheckIcon />
       </CheckboxIndicator>
     </CheckboxPrimitive>
-  )
+  );
 }
 
-export { Checkbox }
+export { Checkbox };

@@ -1,12 +1,12 @@
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 import {
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // The inside of one section's card on the account page: the section's title
 // and description over its content, and an optional footer for its actions.
@@ -35,9 +35,9 @@ export const SECTION_COPY = {
     title: "Delete account",
     description: "Actions here can't be undone.",
   },
-} as const
+} as const;
 
-export type SectionId = keyof typeof SECTION_COPY
+export type SectionId = keyof typeof SECTION_COPY;
 
 export function SettingsPanelSkeleton({ section }: { section: SectionId }) {
   return (
@@ -48,7 +48,7 @@ export function SettingsPanelSkeleton({ section }: { section: SectionId }) {
         <Skeleton className="h-14 rounded-lg" />
       </div>
     </SettingsPanelBody>
-  )
+  );
 }
 
 export function SettingsPanelBody({
@@ -58,8 +58,8 @@ export function SettingsPanelBody({
   children,
   ...props
 }: Omit<React.ComponentProps<"div">, "title"> & {
-  title: string
-  description: React.ReactNode
+  title: string;
+  description: React.ReactNode;
 }) {
   return (
     <div className={cn("flex flex-col gap-6 py-6", className)} {...props}>
@@ -71,7 +71,7 @@ export function SettingsPanelBody({
       </CardHeader>
       <CardContent className="flex flex-col gap-6">{children}</CardContent>
     </div>
-  )
+  );
 }
 
 export function SettingsPanelFooter({
@@ -86,5 +86,5 @@ export function SettingsPanelFooter({
       )}
       {...props}
     />
-  )
+  );
 }

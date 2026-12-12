@@ -1,6 +1,6 @@
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 /*
  * The app's own alert, derived from shadcn's Alert. It lives outside
@@ -22,7 +22,7 @@ const calloutVariants = cva(
       variant: "default",
     },
   }
-)
+);
 
 function Callout({
   className,
@@ -36,7 +36,7 @@ function Callout({
       className={cn(calloutVariants({ variant }), className)}
       {...props}
     />
-  )
+  );
 }
 
 function CalloutTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -49,7 +49,7 @@ function CalloutTitle({ className, ...props }: React.ComponentProps<"div">) {
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CalloutDescription({
@@ -65,7 +65,7 @@ function CalloutDescription({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function CalloutAction({ className, ...props }: React.ComponentProps<"div">) {
@@ -75,7 +75,7 @@ function CalloutAction({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("absolute top-2 right-2", className)}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -84,4 +84,4 @@ export {
   CalloutDescription,
   CalloutAction,
   calloutVariants,
-}
+};

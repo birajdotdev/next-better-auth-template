@@ -1,24 +1,13 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { revalidateLogic, useForm } from "@tanstack/react-form"
+import { useState } from "react";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
 
-import { signUp } from "@/lib/auth/client"
-import { MIN_PASSWORD_LENGTH, signupSchema } from "@/lib/validations/auth"
-import { cn } from "@/lib/utils"
-import {
-  AuthCard,
-  AuthCardFooter,
-  AuthCardHeader,
-  AuthFooterLink,
-  BackToLoginLink,
-} from "@/components/auth-card"
-import {
-  CheckEmail,
-  ResendVerificationButton,
-} from "@/components/check-email"
-import { Button } from "@/components/ui/button"
-import { CardContent } from "@/components/ui/card"
+import { signUp } from "@/lib/auth/client";
+import { cn } from "@/lib/utils";
+import { MIN_PASSWORD_LENGTH, signupSchema } from "@/lib/validations/auth";
+import { Button } from "@/components/ui/button";
+import { CardContent } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
@@ -26,49 +15,58 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { PasswordInput } from "@/components/password-input"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  AuthFooterLink,
+  BackToLoginLink,
+} from "@/components/auth-card";
+import { CheckEmail, ResendVerificationButton } from "@/components/check-email";
+import { PasswordInput } from "@/components/password-input";
 import {
   AuthErrorAlert,
   SocialAuthButtons,
-} from "@/components/social-auth-buttons"
-import { Spinner } from "./ui/spinner"
+} from "@/components/social-auth-buttons";
 
-const STRENGTH_LABELS = ["", "Weak", "Fair", "Good", "Strong"]
+import { Spinner } from "./ui/spinner";
+
+const STRENGTH_LABELS = ["", "Weak", "Fair", "Good", "Strong"];
 const STRENGTH_COLORS = [
   "bg-muted",
   "bg-destructive",
   "bg-amber-500",
   "bg-primary/60",
   "bg-primary",
-]
+];
 
 // A rough guide for the user; the schema only enforces the minimum length.
 function passwordStrength(password: string) {
-  if (password.length < MIN_PASSWORD_LENGTH) return 0
-  let score = 1
-  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++
-  if (/\d/.test(password)) score++
-  if (/[^A-Za-z0-9]/.test(password)) score++
-  return score
+  if (password.length < MIN_PASSWORD_LENGTH) return 0;
+  let score = 1;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+  if (/\d/.test(password)) score++;
+  if (/[^A-Za-z0-9]/.test(password)) score++;
+  return score;
 }
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const [serverError, setServerError] = useState<string | null>(null)
+  const [serverError, setServerError] = useState<string | null>(null);
   // The address the verification link went to, once sign-up succeeds.
-  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null);
   // A ?error= left by a failed social sign-in stops applying once the user
   // tries again.
-  const [showCallbackError, setShowCallbackError] = useState(true)
+  const [showCallbackError, setShowCallbackError] = useState(true);
 
   // An error from an earlier attempt no longer applies.
   function clearErrors() {
-    setServerError(null)
-    setShowCallbackError(false)
+    setServerError(null);
+    setShowCallbackError(false);
   }
 
   const form = useForm({
@@ -78,14 +76,14 @@ export function SignupForm({
     validators: { onDynamic: signupSchema },
     // Move to the first field that needs fixing once its error has rendered.
     onSubmitInvalid: () => {
-      clearErrors()
+      clearErrors();
       requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-      })
+        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
     },
     onSubmit: async ({ value }) => {
-      clearErrors()
-      const email = value.email.trim()
+      clearErrors();
+      const email = value.email.trim();
 
       // Sign-up doesn't sign the user in: following the emailed link does.
       // A taken email gets the same response, so this can't reveal who has
@@ -97,16 +95,16 @@ export function SignupForm({
           password: value.password,
         })
         // A network failure throws instead of returning an error.
-        .catch(() => ({ error: { message: undefined } }))
+        .catch(() => ({ error: { message: undefined } }));
 
       if (error) {
-        setServerError(error.message ?? "Could not create your account.")
-        return
+        setServerError(error.message ?? "Could not create your account.");
+        return;
       }
 
-      setSentTo(email)
+      setSentTo(email);
     },
-  })
+  });
 
   if (sentTo) {
     return (
@@ -120,7 +118,7 @@ export function SignupForm({
       >
         <ResendVerificationButton email={sentTo} />
       </CheckEmail>
-    )
+    );
   }
 
   return (
@@ -138,15 +136,15 @@ export function SignupForm({
         <form
           noValidate
           onSubmit={(event) => {
-            event.preventDefault()
-            form.handleSubmit()
+            event.preventDefault();
+            form.handleSubmit();
           }}
         >
           <FieldGroup className="gap-5">
             <form.Field name="name">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid || undefined}>
                     <FieldLabel htmlFor={field.name}>Full name</FieldLabel>
@@ -172,13 +170,13 @@ export function SignupForm({
                       />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
             <form.Field name="email">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid || undefined}>
                     <FieldLabel htmlFor={field.name}>Email</FieldLabel>
@@ -204,14 +202,14 @@ export function SignupForm({
                       />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
             <form.Field name="password">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
-                const strength = passwordStrength(field.state.value)
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+                const strength = passwordStrength(field.state.value);
                 return (
                   <Field data-invalid={isInvalid || undefined}>
                     <FieldLabel htmlFor={field.name}>Password</FieldLabel>
@@ -231,7 +229,10 @@ export function SignupForm({
                           : `${field.name}-strength`
                       }
                     />
-                    <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+                    <div
+                      className="grid grid-cols-4 gap-1.5"
+                      aria-hidden="true"
+                    >
                       {[1, 2, 3, 4].map((step) => (
                         <div
                           key={step}
@@ -260,7 +261,7 @@ export function SignupForm({
                       </FieldDescription>
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
 
@@ -285,5 +286,5 @@ export function SignupForm({
         <AuthFooterLink href="/login">Log in</AuthFooterLink>
       </AuthCardFooter>
     </AuthCard>
-  )
+  );
 }

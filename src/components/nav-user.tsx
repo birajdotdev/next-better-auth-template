@@ -1,13 +1,17 @@
-"use client"
+"use client";
 
-import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { signOut } from "@/lib/auth/client"
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
+  BellIcon,
+  CircleUserRoundIcon,
+  CreditCardIcon,
+  EllipsisVerticalIcon,
+  LogOutIcon,
+} from "lucide-react";
+
+import { signOut } from "@/lib/auth/client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,29 +20,22 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { Skeleton } from "@/components/ui/skeleton"
-import {
-  BellIcon,
-  CircleUserRoundIcon,
-  CreditCardIcon,
-  EllipsisVerticalIcon,
-  LogOutIcon,
-} from "lucide-react"
+} from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export type NavUserProps = {
   user: {
-    name: string
-    email: string
-    image: string | null
-  }
-}
+    name: string;
+    email: string;
+    image: string | null;
+  };
+};
 
 // Same footprint as the NavUser trigger, shown while the session loads.
 export function NavUserSkeleton() {
@@ -54,7 +51,7 @@ export function NavUserSkeleton() {
         </div>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }
 
 function initials(name: string) {
@@ -63,17 +60,17 @@ function initials(name: string) {
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]!.toUpperCase())
-    .join("")
+    .join("");
 }
 
 export function NavUser({ user }: NavUserProps) {
-  const { isMobile } = useSidebar()
-  const router = useRouter()
+  const { isMobile } = useSidebar();
+  const router = useRouter();
 
   async function handleSignOut() {
-    await signOut()
-    router.push("/login")
-    router.refresh()
+    await signOut();
+    router.push("/login");
+    router.refresh();
   }
 
   return (
@@ -97,9 +94,7 @@ export function NavUser({ user }: NavUserProps) {
                 {user.email}
               </span>
             </div>
-            <EllipsisVerticalIcon
-              className="ml-auto size-4"
-            />
+            <EllipsisVerticalIcon className="ml-auto size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             className="min-w-56"
@@ -111,7 +106,9 @@ export function NavUser({ user }: NavUserProps) {
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar className="size-8">
-                    {user.image && <AvatarImage src={user.image} alt={user.name} />}
+                    {user.image && (
+                      <AvatarImage src={user.image} alt={user.name} />
+                    )}
                     <AvatarFallback className="rounded-lg">
                       {initials(user.name)}
                     </AvatarFallback>
@@ -149,5 +146,5 @@ export function NavUser({ user }: NavUserProps) {
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }

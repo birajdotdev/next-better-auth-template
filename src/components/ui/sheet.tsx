@@ -1,28 +1,28 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import * as SheetPrimitive from "@ui-sdk/react/dialog"
-import { cn } from "cn"
+import * as React from "react";
+import * as SheetPrimitive from "@ui-sdk/react/dialog";
+import { cn } from "cn";
+import { XIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { Button } from "@/components/ui/button";
 
 function Sheet({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {
-  return <SheetPrimitive.Dialog {...props} />
+  return <SheetPrimitive.Dialog {...props} />;
 }
 
 function SheetTrigger({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.DialogTrigger>) {
-  return <SheetPrimitive.DialogTrigger {...props} />
+  return <SheetPrimitive.DialogTrigger {...props} />;
 }
 
 function SheetClose({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.DialogClose>) {
-  return <SheetPrimitive.DialogClose {...props} />
+  return <SheetPrimitive.DialogClose {...props} />;
 }
 
 function SheetOverlay({
@@ -37,7 +37,7 @@ function SheetOverlay({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function SheetContent({
@@ -50,10 +50,10 @@ function SheetContent({
   React.ComponentProps<typeof SheetPrimitive.DialogContent>,
   "children"
 > & {
-  children?: React.ReactNode
+  children?: React.ReactNode;
 } & {
-  side?: "top" | "right" | "bottom" | "left"
-  showCloseButton?: boolean
+  side?: "top" | "right" | "bottom" | "left";
+  showCloseButton?: boolean;
 }) {
   return (
     <>
@@ -77,14 +77,13 @@ function SheetContent({
               />
             }
           >
-            <XIcon
-            />
+            <XIcon />
             <span className="sr-only">Close</span>
           </SheetPrimitive.DialogClose>
         )}
       </SheetPrimitive.DialogContent>
     </>
-  )
+  );
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -94,7 +93,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex flex-col gap-0.5 p-4", className)}
       {...props}
     />
-  )
+  );
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -104,7 +103,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("mt-auto flex flex-col gap-2 p-4", className)}
       {...props}
     />
-  )
+  );
 }
 
 function SheetTitle({
@@ -119,7 +118,7 @@ function SheetTitle({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function SheetDescription({
@@ -131,7 +130,7 @@ function SheetDescription({
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -143,4 +142,4 @@ export {
   SheetFooter,
   SheetTitle,
   SheetDescription,
-}
+};

@@ -1,9 +1,9 @@
-import { Suspense } from "react"
+import { Suspense } from "react";
 
-import { AppSidebar } from "@/components/app-sidebar"
-import { NavUser, NavUserSkeleton } from "@/components/nav-user"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
-import { requireUser } from "@/lib/auth/session"
+import { requireUser } from "@/lib/auth/session";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
+import { NavUser, NavUserSkeleton } from "@/components/nav-user";
 
 // The sidebar is static, so it is prerendered into the shell and shows at
 // once. Only <CurrentUser> waits for the session.
@@ -29,11 +29,11 @@ export default function DashboardLayout({
       />
       <SidebarInset>{children}</SidebarInset>
     </SidebarProvider>
-  )
+  );
 }
 
 // Reads the session; redirects to /login if it is missing or invalid.
 async function CurrentUser() {
-  const user = await requireUser()
-  return <NavUser user={user} />
+  const user = await requireUser();
+  return <NavUser user={user} />;
 }

@@ -1,40 +1,42 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { revalidateLogic, useForm } from "@tanstack/react-form"
+import { useState } from "react";
+import Link from "next/link";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
 import {
   ArrowRightIcon,
   CircleCheckIcon,
   CircleIcon,
   Link2OffIcon,
   LockKeyholeIcon,
-} from "lucide-react"
+} from "lucide-react";
 
-import { authClient } from "@/lib/auth/client"
-import { MIN_PASSWORD_LENGTH, resetPasswordSchema } from "@/lib/validations/auth"
-
+import { authClient } from "@/lib/auth/client";
 import {
-  AuthCard,
-  AuthCardFooter,
-  AuthCardHeader,
-  AuthFooterLink,
-  BackToLoginLink,
-} from "@/components/auth-card"
-import { FormAlert } from "@/components/form-alert"
-import { Button } from "@/components/ui/button"
-import { CardContent } from "@/components/ui/card"
+  MIN_PASSWORD_LENGTH,
+  resetPasswordSchema,
+} from "@/lib/validations/auth";
+import { Button } from "@/components/ui/button";
+import { CardContent } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field"
-import { PasswordInput } from "@/components/password-input"
-import { Spinner } from "@/components/ui/spinner"
+} from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  AuthFooterLink,
+  BackToLoginLink,
+} from "@/components/auth-card";
+import { FormAlert } from "@/components/form-alert";
+import { PasswordInput } from "@/components/password-input";
 
-type Status = "editing" | "done" | "invalid-link"
+type Status = "editing" | "done" | "invalid-link";
 
 /**
  * Sets a new password with the token from the emailed link. Pass no token when
@@ -47,8 +49,8 @@ export function ResetPasswordForm({
 }: React.ComponentProps<"div"> & { token: string | null }) {
   const [status, setStatus] = useState<Status>(
     token ? "editing" : "invalid-link"
-  )
-  const [serverError, setServerError] = useState<string | null>(null)
+  );
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm({
     defaultValues: { password: "" },
@@ -56,35 +58,35 @@ export function ResetPasswordForm({
     validationLogic: revalidateLogic(),
     validators: { onDynamic: resetPasswordSchema },
     onSubmitInvalid: () => {
-      setServerError(null)
+      setServerError(null);
       requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-      })
+        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
     },
     onSubmit: async ({ value }) => {
-      if (!token) return
-      setServerError(null)
+      if (!token) return;
+      setServerError(null);
 
       const { error } = await authClient
         .resetPassword({ newPassword: value.password, token })
         // A network failure throws instead of returning an error.
-        .catch(() => ({ error: { code: undefined, message: undefined } }))
+        .catch(() => ({ error: { code: undefined, message: undefined } }));
 
       if (error) {
         // The link expired or was already used while the page was open.
         if (error.code === "INVALID_TOKEN") {
-          setStatus("invalid-link")
-          return
+          setStatus("invalid-link");
+          return;
         }
         setServerError(
           error.message ?? "Could not reset your password. Please try again."
-        )
-        return
+        );
+        return;
       }
 
-      setStatus("done")
+      setStatus("done");
     },
-  })
+  });
 
   if (status === "invalid-link") {
     return (
@@ -105,7 +107,7 @@ export function ResetPasswordForm({
           <BackToLoginLink />
         </AuthCardFooter>
       </AuthCard>
-    )
+    );
   }
 
   if (status === "done") {
@@ -131,7 +133,7 @@ export function ResetPasswordForm({
           </AuthFooterLink>
         </AuthCardFooter>
       </AuthCard>
-    )
+    );
   }
 
   return (
@@ -145,8 +147,8 @@ export function ResetPasswordForm({
         <form
           noValidate
           onSubmit={(event) => {
-            event.preventDefault()
-            form.handleSubmit()
+            event.preventDefault();
+            form.handleSubmit();
           }}
         >
           <FieldGroup className="gap-5">
@@ -155,7 +157,7 @@ export function ResetPasswordForm({
             <form.Field name="password">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid || undefined}>
                     <FieldLabel htmlFor={field.name}>New password</FieldLabel>
@@ -193,7 +195,7 @@ export function ResetPasswordForm({
                       </FieldDescription>
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
 
@@ -211,5 +213,5 @@ export function ResetPasswordForm({
         <BackToLoginLink />
       </AuthCardFooter>
     </AuthCard>
-  )
+  );
 }

@@ -5,8 +5,9 @@
  * schema generation never connects to the database, so this file pairs the
  * shared options with a placeholder Drizzle instance instead of the real one.
  */
-import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
+import { betterAuth } from "better-auth";
+
 import { authOptions } from "./options";
 
 export const auth = betterAuth({

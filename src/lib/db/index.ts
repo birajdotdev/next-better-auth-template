@@ -1,7 +1,9 @@
 import "server-only";
+
 import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+
 import { authRelations } from "./schema";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });

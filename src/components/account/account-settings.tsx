@@ -1,28 +1,28 @@
-"use client"
+"use client";
 
-import { Suspense, use, useEffect } from "react"
-import { useSearchParams } from "next/navigation"
+import { Suspense, use, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   LinkIcon,
   LockIcon,
   MonitorSmartphoneIcon,
   Trash2Icon,
   UserRoundIcon,
-} from "lucide-react"
+} from "lucide-react";
 
-import type { AccountSettingsData } from "@/lib/account"
-import { cn } from "@/lib/utils"
-import { ConnectedAccountsSection } from "@/components/account/connected-accounts-section"
-import { DeleteAccountSection } from "@/components/account/delete-account-section"
-import { PasswordSection } from "@/components/account/password-section"
-import { ProfileSection } from "@/components/account/profile-section"
-import { SessionsSection } from "@/components/account/sessions-section"
+import type { AccountSettingsData } from "@/lib/account";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ConnectedAccountsSection } from "@/components/account/connected-accounts-section";
+import { DeleteAccountSection } from "@/components/account/delete-account-section";
+import { PasswordSection } from "@/components/account/password-section";
+import { ProfileSection } from "@/components/account/profile-section";
+import { SessionsSection } from "@/components/account/sessions-section";
 import {
   SettingsPanelSkeleton,
   type SectionId,
-} from "@/components/account/settings-panel"
-import { buttonVariants } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
+} from "@/components/account/settings-panel";
 
 const SECTIONS = [
   { id: "profile", label: "Profile", Icon: UserRoundIcon },
@@ -30,7 +30,7 @@ const SECTIONS = [
   { id: "connections", label: "Connected accounts", Icon: LinkIcon },
   { id: "sessions", label: "Sessions", Icon: MonitorSmartphoneIcon },
   { id: "danger", label: "Delete account", Icon: Trash2Icon },
-] as const
+] as const;
 
 // Every section is a card on one page, with a menu that jumps to each. The
 // cards and their headings need no data, so they are in the static shell;
@@ -38,7 +38,7 @@ const SECTIONS = [
 export function AccountSettings({
   data,
 }: {
-  data: Promise<AccountSettingsData>
+  data: Promise<AccountSettingsData>;
 }) {
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10">
@@ -110,7 +110,7 @@ export function AccountSettings({
         </Section>
       </div>
     </div>
-  )
+  );
 }
 
 function Section({
@@ -118,20 +118,23 @@ function Section({
   className,
   children,
 }: {
-  id: SectionId
-  className?: string
-  children: React.ReactNode
+  id: SectionId;
+  className?: string;
+  children: React.ReactNode;
 }) {
   return (
     <Card
       id={id}
-      className={cn("scroll-mt-6 gap-0 py-0 [--card-spacing:--spacing(6)]", className)}
+      className={cn(
+        "scroll-mt-6 gap-0 py-0 [--card-spacing:--spacing(6)]",
+        className
+      )}
     >
       <Suspense fallback={<SettingsPanelSkeleton section={id} />}>
         {children}
       </Suspense>
     </Card>
-  )
+  );
 }
 
 // Suspends until the settings arrive, then renders with them.
@@ -139,10 +142,10 @@ function Resolved({
   data,
   children,
 }: {
-  data: Promise<AccountSettingsData>
-  children: (data: AccountSettingsData) => React.ReactNode
+  data: Promise<AccountSettingsData>;
+  children: (data: AccountSettingsData) => React.ReactNode;
 }) {
-  return children(use(data))
+  return children(use(data));
 }
 
 // Linking Google or GitHub comes back with ?section=connections, or with
@@ -150,13 +153,13 @@ function Resolved({
 // went. Read after the first render, so the page's shell can be prerendered
 // without the URL.
 function ScrollToSectionFromUrl() {
-  const params = useSearchParams()
-  const requested = params.has("error") ? "connections" : params.get("section")
-  const section = SECTIONS.find(({ id }) => id === requested)?.id
+  const params = useSearchParams();
+  const requested = params.has("error") ? "connections" : params.get("section");
+  const section = SECTIONS.find(({ id }) => id === requested)?.id;
 
   useEffect(() => {
-    if (section) document.getElementById(section)?.scrollIntoView()
-  }, [section])
+    if (section) document.getElementById(section)?.scrollIntoView();
+  }, [section]);
 
-  return null
+  return null;
 }

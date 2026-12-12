@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import * as React from "react";
+import { CheckIcon, CopyIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 
 export function CopyCommand({ command }: { command: string }) {
-  const [copied, setCopied] = React.useState(false)
+  const [copied, setCopied] = React.useState(false);
 
   async function copy() {
-    await navigator.clipboard.writeText(command)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    await navigator.clipboard.writeText(command);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -29,5 +29,5 @@ export function CopyCommand({ command }: { command: string }) {
         {copied ? <CheckIcon /> : <CopyIcon />}
       </Button>
     </div>
-  )
+  );
 }

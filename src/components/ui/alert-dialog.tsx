@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import * as AlertDialogPrimitive from "@ui-sdk/react/alert-dialog"
-import { cn } from "cn"
+import * as React from "react";
+import * as AlertDialogPrimitive from "@ui-sdk/react/alert-dialog";
+import { cn } from "cn";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 
 function AlertDialog({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialog>) {
-  return <AlertDialogPrimitive.AlertDialog {...props} />
+  return <AlertDialogPrimitive.AlertDialog {...props} />;
 }
 
 function AlertDialogTrigger({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogTrigger>) {
-  return <AlertDialogPrimitive.AlertDialogTrigger {...props} />
+  return <AlertDialogPrimitive.AlertDialogTrigger {...props} />;
 }
 
 function AlertDialogOverlay({
@@ -30,7 +30,7 @@ function AlertDialogOverlay({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function AlertDialogContent({
@@ -38,7 +38,7 @@ function AlertDialogContent({
   size = "default",
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent> & {
-  size?: "default" | "sm"
+  size?: "default" | "sm";
 }) {
   return (
     <>
@@ -52,7 +52,7 @@ function AlertDialogContent({
         {...props}
       />
     </>
-  )
+  );
 }
 
 function AlertDialogHeader({
@@ -68,7 +68,7 @@ function AlertDialogHeader({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function AlertDialogFooter({
@@ -84,7 +84,7 @@ function AlertDialogFooter({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function AlertDialogMedia({
@@ -100,7 +100,7 @@ function AlertDialogMedia({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function AlertDialogTitle({
@@ -115,7 +115,7 @@ function AlertDialogTitle({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function AlertDialogDescription({
@@ -130,7 +130,7 @@ function AlertDialogDescription({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function AlertDialogAction({
@@ -143,7 +143,7 @@ function AlertDialogAction({
       className={cn(className)}
       {...props}
     />
-  )
+  );
 }
 
 function AlertDialogCancel({
@@ -159,7 +159,7 @@ function AlertDialogCancel({
       render={<Button variant={variant} size={size} />}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -174,4 +174,4 @@ export {
   AlertDialogOverlay,
   AlertDialogTitle,
   AlertDialogTrigger,
-}
+};

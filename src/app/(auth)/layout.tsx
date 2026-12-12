@@ -1,4 +1,4 @@
-import { Brand } from "@/components/brand"
+import { Brand } from "@/components/brand";
 
 // The frame every auth page shares: the brand over a centered column. Each
 // page renders only its own card.
@@ -10,5 +10,5 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         {children}
       </div>
     </div>
-  )
+  );
 }

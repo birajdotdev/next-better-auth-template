@@ -1,14 +1,14 @@
-import type { Metadata } from "next"
+import type { Metadata } from "next";
 
-import { getAccountSettings } from "@/lib/account"
-import { AccountSettings } from "@/components/account/account-settings"
-import { SiteHeader } from "@/components/site-header"
-import { Separator } from "@/components/ui/separator"
+import { getAccountSettings } from "@/lib/account";
+import { Separator } from "@/components/ui/separator";
+import { AccountSettings } from "@/components/account/account-settings";
+import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
   title: "Account",
   description: "Manage your profile, sign-in methods and devices.",
-}
+};
 
 export default function AccountPage() {
   return (
@@ -27,5 +27,5 @@ export default function AccountPage() {
         <AccountSettings data={getAccountSettings()} />
       </div>
     </>
-  )
+  );
 }

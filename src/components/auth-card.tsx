@@ -17,6 +17,7 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
+
 import { FieldDescription } from "./ui/field";
 
 /**
@@ -46,7 +47,7 @@ const authCardIconVariants = cva(
       },
     },
     defaultVariants: { tone: "default" },
-  },
+  }
 );
 
 /**
@@ -98,7 +99,7 @@ export function AuthCardFooter({
     <CardFooter
       className={cn(
         "justify-center gap-1 py-4 text-center text-muted-foreground",
-        className,
+        className
       )}
       {...props}
     />
@@ -114,7 +115,7 @@ export function AuthFooterLink({
     <Link
       className={cn(
         "font-medium text-foreground underline-offset-4 hover:underline",
-        className,
+        className
       )}
       {...props}
     />

@@ -1,13 +1,9 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { MailCheckIcon } from "lucide-react"
+import { useState } from "react";
+import { MailCheckIcon } from "lucide-react";
 
-import { authClient } from "@/lib/auth/client"
-import {
-  SECTION_COPY,
-  SettingsPanelBody,
-} from "@/components/account/settings-panel"
+import { authClient } from "@/lib/auth/client";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,45 +13,49 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemTitle,
-} from "@/components/ui/item"
-import { Spinner } from "@/components/ui/spinner"
-import { toast } from "@/components/ui/toast"
+} from "@/components/ui/item";
+import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
+import {
+  SECTION_COPY,
+  SettingsPanelBody,
+} from "@/components/account/settings-panel";
 
 export function DeleteAccountSection() {
   return (
     <SettingsPanelBody {...SECTION_COPY.danger}>
       <DeleteAccountRow />
     </SettingsPanelBody>
-  )
+  );
 }
 
 // Nothing is deleted here: Better Auth emails a link, and following it while
 // signed in deletes the account and sends the user to the home page.
 function DeleteAccountRow() {
-  const [open, setOpen] = useState(false)
-  const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
 
   async function requestDeletion() {
-    setState("sending")
+    setState("sending");
     const { error } = await authClient
       .deleteUser({ callbackURL: "/" })
-      .catch(() => ({ error: { message: undefined } }))
+      .catch(() => ({ error: { message: undefined } }));
 
     if (error) {
-      toast.error(error.message ?? "Could not send the confirmation email.")
-      setState("idle")
-      return
+      toast.error(error.message ?? "Could not send the confirmation email.");
+      setState("idle");
+      return;
     }
-    setState("sent")
-    setOpen(false)
+    setState("sent");
+    setOpen(false);
   }
 
   return (
@@ -85,8 +85,7 @@ function DeleteAccountRow() {
                 <AlertDialogTitle>Delete your account?</AlertDialogTitle>
                 <AlertDialogDescription>
                   We&apos;ll email you a link to confirm. Your account is
-                  deleted only when you open it in this browser while signed
-                  in.
+                  deleted only when you open it in this browser while signed in.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -107,5 +106,5 @@ function DeleteAccountRow() {
         )}
       </ItemActions>
     </Item>
-  )
+  );
 }

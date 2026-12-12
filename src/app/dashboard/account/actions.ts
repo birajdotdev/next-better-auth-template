@@ -1,11 +1,11 @@
-"use server"
+"use server";
 
-import { updateTag } from "next/cache"
-import { headers } from "next/headers"
+import { updateTag } from "next/cache";
+import { headers } from "next/headers";
 
-import { ACCOUNT_SETTINGS_TAG } from "@/lib/account"
-import { auth } from "@/lib/auth/server"
-import { CURRENT_USER_TAG } from "@/lib/auth/session"
+import { ACCOUNT_SETTINGS_TAG } from "@/lib/account";
+import { auth } from "@/lib/auth/server";
+import { CURRENT_USER_TAG } from "@/lib/auth/session";
 
 /**
  * Call after changing the account through Better Auth's client. Expires the
@@ -15,9 +15,9 @@ import { CURRENT_USER_TAG } from "@/lib/auth/session"
  */
 export async function refreshAccountSettings() {
   // Checked fresh, not through the cached requireUser().
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (!session) return
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return;
 
-  updateTag(ACCOUNT_SETTINGS_TAG)
-  updateTag(CURRENT_USER_TAG)
+  updateTag(ACCOUNT_SETTINGS_TAG);
+  updateTag(CURRENT_USER_TAG);
 }

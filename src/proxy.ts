@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookie } from "better-auth/cookies";
+
 import { auth } from "@/lib/auth/server";
 
 const AUTH_PAGES = ["/login", "/signup"];

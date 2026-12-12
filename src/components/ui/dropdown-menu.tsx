@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import * as MenuPrimitive from "@ui-sdk/react/menu"
-import { cn } from "cn"
-import { ChevronRightIcon, CheckIcon } from "lucide-react"
+import * as React from "react";
+import * as MenuPrimitive from "@ui-sdk/react/menu";
+import { cn } from "cn";
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
 
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
-  return <MenuPrimitive.Menu {...props} />
+  return <MenuPrimitive.Menu {...props} />;
 }
 
 function DropdownMenuTrigger({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuTrigger>) {
-  return <MenuPrimitive.MenuTrigger {...props} />
+  return <MenuPrimitive.MenuTrigger {...props} />;
 }
 
 function DropdownMenuContent({
@@ -31,16 +31,19 @@ function DropdownMenuContent({
       alignOffset={alignOffset}
       side={side}
       sideOffset={sideOffset}
-      className={cn("max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      className={cn(
+        "max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
+        className
+      )}
       {...props}
     />
-  )
+  );
 }
 
 function DropdownMenuGroup({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
-  return <MenuPrimitive.MenuGroup {...props} />
+  return <MenuPrimitive.MenuGroup {...props} />;
 }
 
 function DropdownMenuLabel({
@@ -48,7 +51,7 @@ function DropdownMenuLabel({
   inset,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel> & {
-  inset?: boolean
+  inset?: boolean;
 }) {
   return (
     <MenuPrimitive.MenuGroupLabel
@@ -59,7 +62,7 @@ function DropdownMenuLabel({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function DropdownMenuItem({
@@ -68,8 +71,8 @@ function DropdownMenuItem({
   variant = "default",
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuItem> & {
-  inset?: boolean
-  variant?: "default" | "destructive"
+  inset?: boolean;
+  variant?: "default" | "destructive";
 }) {
   return (
     <MenuPrimitive.MenuItem
@@ -81,13 +84,13 @@ function DropdownMenuItem({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function DropdownMenuSub({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuSub>) {
-  return <MenuPrimitive.MenuSub {...props} />
+  return <MenuPrimitive.MenuSub {...props} />;
 }
 
 function DropdownMenuSubTrigger({
@@ -99,8 +102,8 @@ function DropdownMenuSubTrigger({
   React.ComponentProps<typeof MenuPrimitive.MenuSubTrigger>,
   "children"
 > & {
-  children?: React.ReactNode
-  inset?: boolean
+  children?: React.ReactNode;
+  inset?: boolean;
 }) {
   return (
     <MenuPrimitive.MenuSubTrigger
@@ -114,7 +117,7 @@ function DropdownMenuSubTrigger({
       {children}
       <ChevronRightIcon className="ml-auto" />
     </MenuPrimitive.MenuSubTrigger>
-  )
+  );
 }
 
 function DropdownMenuSubContent({
@@ -131,10 +134,13 @@ function DropdownMenuSubContent({
       alignOffset={alignOffset}
       side={side}
       sideOffset={sideOffset}
-      className={cn("max-h-(--available-height) w-auto min-w-[96px] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      className={cn(
+        "max-h-(--available-height) w-auto min-w-[96px] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
+        className
+      )}
       {...props}
     />
-  )
+  );
 }
 
 function DropdownMenuCheckboxItem({
@@ -148,11 +154,11 @@ function DropdownMenuCheckboxItem({
   React.ComponentProps<typeof MenuPrimitive.MenuCheckboxItem>,
   "children" | "value"
 > & {
-  children?: React.ReactNode
-  inset?: boolean
-  value?: string
+  children?: React.ReactNode;
+  inset?: boolean;
+  value?: string;
 }) {
-  const id = React.useId()
+  const id = React.useId();
 
   return (
     <MenuPrimitive.MenuCheckboxItem
@@ -167,19 +173,18 @@ function DropdownMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <MenuPrimitive.MenuItemIndicator>
-          <CheckIcon
-          />
+          <CheckIcon />
         </MenuPrimitive.MenuItemIndicator>
       </span>
       {children}
     </MenuPrimitive.MenuCheckboxItem>
-  )
+  );
 }
 
 function DropdownMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
-  return <MenuPrimitive.MenuRadioGroup {...props} />
+  return <MenuPrimitive.MenuRadioGroup {...props} />;
 }
 
 function DropdownMenuRadioItem({
@@ -191,8 +196,8 @@ function DropdownMenuRadioItem({
   React.ComponentProps<typeof MenuPrimitive.MenuRadioItem>,
   "children"
 > & {
-  children?: React.ReactNode
-  inset?: boolean
+  children?: React.ReactNode;
+  inset?: boolean;
 }) {
   return (
     <MenuPrimitive.MenuRadioItem
@@ -205,13 +210,12 @@ function DropdownMenuRadioItem({
     >
       <span className="pointer-events-none absolute right-2 flex items-center justify-center">
         <MenuPrimitive.MenuItemIndicator>
-          <CheckIcon
-          />
+          <CheckIcon />
         </MenuPrimitive.MenuItemIndicator>
       </span>
       {children}
     </MenuPrimitive.MenuRadioItem>
-  )
+  );
 }
 
 function DropdownMenuSeparator({
@@ -223,7 +227,7 @@ function DropdownMenuSeparator({
       className={cn("-mx-1 my-1 h-px bg-border", className)}
       {...props}
     />
-  )
+  );
 }
 
 function DropdownMenuShortcut({
@@ -239,7 +243,7 @@ function DropdownMenuShortcut({
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -257,4 +261,4 @@ export {
   DropdownMenuSub,
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
-}
+};

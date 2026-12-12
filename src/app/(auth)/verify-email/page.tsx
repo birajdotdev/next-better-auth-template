@@ -1,28 +1,28 @@
-import type { Metadata } from "next"
-import Link from "next/link"
-import { Suspense } from "react"
-import { ArrowRightIcon, Link2OffIcon, ShieldCheckIcon } from "lucide-react"
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRightIcon, Link2OffIcon, ShieldCheckIcon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { CardContent } from "@/components/ui/card";
 import {
   AuthCard,
   AuthCardFooter,
   AuthCardHeader,
   AuthFooterLink,
-} from "@/components/auth-card"
-import { Button } from "@/components/ui/button"
-import { CardContent } from "@/components/ui/card"
+} from "@/components/auth-card";
 
 export const metadata: Metadata = {
   title: "Verify email",
   description: "Verify the email address for your Acme Inc. account.",
-}
+};
 
 export default function Page({ searchParams }: PageProps<"/verify-email">) {
   return (
     <Suspense>
       <Result searchParams={searchParams} />
     </Suspense>
-  )
+  );
 }
 
 // The emailed link goes through /api/auth/verify-email, which verifies the
@@ -31,7 +31,7 @@ export default function Page({ searchParams }: PageProps<"/verify-email">) {
 async function Result({
   searchParams,
 }: Pick<PageProps<"/verify-email">, "searchParams">) {
-  const { error } = await searchParams
+  const { error } = await searchParams;
 
   if (error) {
     return (
@@ -56,7 +56,7 @@ async function Result({
           <AuthFooterLink href="/signup">Sign up</AuthFooterLink>
         </AuthCardFooter>
       </AuthCard>
-    )
+    );
   }
 
   // The proxy sends anyone who isn't signed in on to /login.
@@ -75,5 +75,5 @@ async function Result({
         </Button>
       </CardContent>
     </AuthCard>
-  )
+  );
 }

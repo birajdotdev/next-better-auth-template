@@ -1,21 +1,21 @@
-import type { Metadata } from "next"
-import { Suspense } from "react"
+import { Suspense } from "react";
+import type { Metadata } from "next";
 
-import { ResetPasswordForm } from "@/components/reset-password-form"
+import { ResetPasswordForm } from "@/components/reset-password-form";
 
 export const metadata: Metadata = {
   title: "Reset password",
   description: "Choose a new password for your Acme Inc. account.",
   // The URL carries a reset token: keep it out of the Referer header.
   referrer: "no-referrer",
-}
+};
 
 export default function Page({ searchParams }: PageProps<"/reset-password">) {
   return (
     <Suspense>
       <Form searchParams={searchParams} />
     </Suspense>
-  )
+  );
 }
 
 // The emailed link goes through /api/auth/reset-password/<token>, which checks
@@ -23,7 +23,7 @@ export default function Page({ searchParams }: PageProps<"/reset-password">) {
 async function Form({
   searchParams,
 }: Pick<PageProps<"/reset-password">, "searchParams">) {
-  const { token, error } = await searchParams
-  const validToken = typeof token === "string" && !error ? token : null
-  return <ResetPasswordForm key={validToken} token={validToken} />
+  const { token, error } = await searchParams;
+  const validToken = typeof token === "string" && !error ? token : null;
+  return <ResetPasswordForm key={validToken} token={validToken} />;
 }

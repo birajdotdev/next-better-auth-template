@@ -1,58 +1,55 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { revalidateLogic, useForm } from "@tanstack/react-form"
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { revalidateLogic, useForm } from "@tanstack/react-form";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 
-import { signIn } from "@/lib/auth/client"
-import { loginSchema } from "@/lib/validations/auth"
-
-import {
-  AuthCard,
-  AuthCardFooter,
-  AuthCardHeader,
-  AuthFooterLink,
-} from "@/components/auth-card"
-import {
-  CheckEmail,
-  ResendVerificationButton,
-} from "@/components/check-email"
-import { Button } from "@/components/ui/button"
-import { CardContent } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
+import { signIn } from "@/lib/auth/client";
+import { loginSchema } from "@/lib/validations/auth";
+import { Button } from "@/components/ui/button";
+import { CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
   FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import { PasswordInput } from "@/components/password-input"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  AuthCard,
+  AuthCardFooter,
+  AuthCardHeader,
+  AuthFooterLink,
+} from "@/components/auth-card";
+import { CheckEmail, ResendVerificationButton } from "@/components/check-email";
+import { PasswordInput } from "@/components/password-input";
 import {
   AuthErrorAlert,
   SocialAuthButtons,
-} from "@/components/social-auth-buttons"
-import { Spinner } from "./ui/spinner"
+} from "@/components/social-auth-buttons";
+
+import { Spinner } from "./ui/spinner";
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
-  const router = useRouter()
-  const [serverError, setServerError] = useState<string | null>(null)
+  const router = useRouter();
+  const [serverError, setServerError] = useState<string | null>(null);
   // A ?error= left by a failed social sign-in stops applying once the user
   // tries again.
-  const [showCallbackError, setShowCallbackError] = useState(true)
+  const [showCallbackError, setShowCallbackError] = useState(true);
   // Set when the password was right but the email isn't verified yet.
-  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   // An error from an earlier attempt no longer applies.
   function clearErrors() {
-    setServerError(null)
-    setShowCallbackError(false)
+    setServerError(null);
+    setShowCallbackError(false);
   }
 
   const form = useForm({
@@ -62,33 +59,33 @@ export function LoginForm({
     validators: { onDynamic: loginSchema },
     // Move to the first field that needs fixing once its error has rendered.
     onSubmitInvalid: () => {
-      clearErrors()
+      clearErrors();
       requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-      })
+        document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
     },
     onSubmit: async ({ value }) => {
-      clearErrors()
-      const email = value.email.trim()
+      clearErrors();
+      const email = value.email.trim();
       const { error } = await signIn
         .email({ ...value, email })
         // A network failure throws instead of returning an error.
-        .catch(() => ({ error: { code: undefined, message: undefined } }))
+        .catch(() => ({ error: { code: undefined, message: undefined } }));
 
       // Better Auth has just emailed a fresh verification link.
       if (error?.code === "EMAIL_NOT_VERIFIED") {
-        setUnverifiedEmail(email)
-        return
+        setUnverifiedEmail(email);
+        return;
       }
       if (error) {
-        setServerError(error.message ?? "Could not sign in. Please try again.")
-        return
+        setServerError(error.message ?? "Could not sign in. Please try again.");
+        return;
       }
 
-      router.push("/dashboard")
-      router.refresh()
+      router.push("/dashboard");
+      router.refresh();
     },
-  })
+  });
 
   if (unverifiedEmail) {
     return (
@@ -112,7 +109,7 @@ export function LoginForm({
       >
         <ResendVerificationButton email={unverifiedEmail} />
       </CheckEmail>
-    )
+    );
   }
 
   return (
@@ -130,15 +127,15 @@ export function LoginForm({
         <form
           noValidate
           onSubmit={(event) => {
-            event.preventDefault()
-            form.handleSubmit()
+            event.preventDefault();
+            form.handleSubmit();
           }}
         >
           <FieldGroup className="gap-5">
             <form.Field name="email">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid || undefined}>
                     <FieldLabel htmlFor={field.name}>Email</FieldLabel>
@@ -164,13 +161,13 @@ export function LoginForm({
                       />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
             <form.Field name="password">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid || undefined}>
                     <div className="flex items-center">
@@ -203,7 +200,7 @@ export function LoginForm({
                       />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
             <form.Field name="rememberMe">
@@ -244,5 +241,5 @@ export function LoginForm({
         <AuthFooterLink href="/signup">Sign up</AuthFooterLink>
       </AuthCardFooter>
     </AuthCard>
-  )
+  );
 }

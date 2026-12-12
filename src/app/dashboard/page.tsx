@@ -1,16 +1,16 @@
-import type { Metadata } from "next"
+import type { Metadata } from "next";
 
-import { ChartAreaInteractive } from "@/components/chart-area-interactive"
-import { DataTable } from "@/components/data-table"
-import { SectionCards } from "@/components/section-cards"
-import { SiteHeader } from "@/components/site-header"
+import { ChartAreaInteractive } from "@/components/chart-area-interactive";
+import { DataTable } from "@/components/data-table";
+import { SectionCards } from "@/components/section-cards";
+import { SiteHeader } from "@/components/site-header";
 
-import data from "./data.json"
+import data from "./data.json";
 
 export const metadata: Metadata = {
   title: "Dashboard",
   description: "Your Acme Inc. dashboard.",
-}
+};
 
 // The session is checked by the layout's user menu, so this page is static.
 export default function Page() {
@@ -29,5 +29,5 @@ export default function Page() {
         </div>
       </div>
     </>
-  )
+  );
 }

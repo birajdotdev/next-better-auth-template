@@ -1,19 +1,19 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import * as DrawerPrimitive from "@ui-sdk/react/drawer"
-import { cn } from "cn"
+import * as React from "react";
+import * as DrawerPrimitive from "@ui-sdk/react/drawer";
+import { cn } from "cn";
 
-type SwipeDirection = "up" | "down" | "left" | "right"
+type SwipeDirection = "up" | "down" | "left" | "right";
 
 type DrawerContextProps = {
-  hasSnapPoints: boolean
-  modal: React.ComponentProps<typeof DrawerPrimitive.Drawer>["modal"]
-  showSwipeHandle: boolean
-  swipeDirection: SwipeDirection
-}
+  hasSnapPoints: boolean;
+  modal: React.ComponentProps<typeof DrawerPrimitive.Drawer>["modal"];
+  showSwipeHandle: boolean;
+  swipeDirection: SwipeDirection;
+};
 
-const DrawerContext = React.createContext<DrawerContextProps | null>(null)
+const DrawerContext = React.createContext<DrawerContextProps | null>(null);
 
 // UI SDK names the edge a drawer comes from, not the way it swipes out.
 const SIDES = {
@@ -21,16 +21,16 @@ const SIDES = {
   up: "top",
   left: "left",
   right: "right",
-} as const
+} as const;
 
 function useDrawer() {
-  const context = React.useContext(DrawerContext)
+  const context = React.useContext(DrawerContext);
 
   if (!context) {
-    throw new Error("useDrawer must be used within a Drawer.")
+    throw new Error("useDrawer must be used within a Drawer.");
   }
 
-  return context
+  return context;
 }
 
 function Drawer({
@@ -40,14 +40,14 @@ function Drawer({
   swipeDirection = "down",
   ...props
 }: Omit<React.ComponentProps<typeof DrawerPrimitive.Drawer>, "side"> & {
-  showSwipeHandle?: boolean
-  swipeDirection?: SwipeDirection
+  showSwipeHandle?: boolean;
+  swipeDirection?: SwipeDirection;
 }) {
-  const hasSnapPoints = snapPoints != null && snapPoints.length > 0
+  const hasSnapPoints = snapPoints != null && snapPoints.length > 0;
   const contextValue = React.useMemo(
     () => ({ hasSnapPoints, modal, showSwipeHandle, swipeDirection }),
     [hasSnapPoints, modal, showSwipeHandle, swipeDirection]
-  )
+  );
 
   return (
     <DrawerContext.Provider value={contextValue}>
@@ -58,19 +58,19 @@ function Drawer({
         {...props}
       />
     </DrawerContext.Provider>
-  )
+  );
 }
 
 function DrawerTrigger({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerTrigger>) {
-  return <DrawerPrimitive.DrawerTrigger {...props} />
+  return <DrawerPrimitive.DrawerTrigger {...props} />;
 }
 
 function DrawerClose({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.DrawerClose>) {
-  return <DrawerPrimitive.DrawerClose {...props} />
+  return <DrawerPrimitive.DrawerClose {...props} />;
 }
 
 function DrawerOverlay({
@@ -85,7 +85,7 @@ function DrawerOverlay({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function DrawerSwipeHandle({
@@ -101,7 +101,7 @@ function DrawerSwipeHandle({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function DrawerContent({
@@ -112,11 +112,11 @@ function DrawerContent({
   React.ComponentProps<typeof DrawerPrimitive.DrawerContent>,
   "children"
 > & {
-  children?: React.ReactNode
+  children?: React.ReactNode;
 }) {
-  const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer()
+  const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer();
   const swipeAxis =
-    swipeDirection === "down" || swipeDirection === "up" ? "y" : "x"
+    swipeDirection === "down" || swipeDirection === "up" ? "y" : "x";
 
   return (
     <>
@@ -140,7 +140,7 @@ function DrawerContent({
         </div>
       </DrawerPrimitive.DrawerContent>
     </>
-  )
+  );
 }
 
 function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -153,7 +153,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
       )}
       {...props}
     />
-  )
+  );
 }
 
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -163,7 +163,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", className)}
       {...props}
     />
-  )
+  );
 }
 
 function DrawerTitle({
@@ -178,7 +178,7 @@ function DrawerTitle({
       )}
       {...props}
     />
-  )
+  );
 }
 
 function DrawerDescription({
@@ -190,7 +190,7 @@ function DrawerDescription({
       className={cn("text-sm text-balance text-muted-foreground", className)}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -204,4 +204,4 @@ export {
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
-}
+};

@@ -1,22 +1,22 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { EyeIcon, EyeOffIcon } from "lucide-react"
+import { useState } from "react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "@/components/ui/input-group"
+} from "@/components/ui/input-group";
 
 export function PasswordInput({
   className,
   ...props
 }: Omit<React.ComponentProps<typeof InputGroupInput>, "type" | "className"> & {
-  className?: string
+  className?: string;
 }) {
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(false);
 
   return (
     <InputGroup className={className}>
@@ -32,5 +32,5 @@ export function PasswordInput({
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>
-  )
+  );
 }

@@ -11,7 +11,8 @@ type Email = {
 
 // Resend's shared test sender only delivers to your own Resend account's
 // address. Set EMAIL_FROM to an address on a domain you've verified in Resend.
-const from = process.env.EMAIL_FROM ?? `${siteConfig.name} <onboarding@resend.dev>`;
+const from =
+  process.env.EMAIL_FROM ?? `${siteConfig.name} <onboarding@resend.dev>`;
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -27,7 +28,7 @@ export async function sendEmail(email: Email) {
       throw new Error("RESEND_API_KEY is not set, so the email can't be sent.");
     }
     console.info(
-      `\n[email] To: ${email.to}\n[email] Subject: ${email.subject}\n${email.text}\n`,
+      `\n[email] To: ${email.to}\n[email] Subject: ${email.subject}\n${email.text}\n`
     );
     return;
   }

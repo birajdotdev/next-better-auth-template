@@ -1,6 +1,6 @@
-import * as React from "react"
-import { Input as InputPrimitive } from "@ui-sdk/react/input"
-import { cn } from "cn"
+import * as React from "react";
+import { Input as InputPrimitive } from "@ui-sdk/react/input";
+import { cn } from "cn";
 
 function Input({
   className,
@@ -16,7 +16,7 @@ function Input({
       )}
       {...props}
     />
-  )
+  );
 }
 
-export { Input }
+export { Input };
