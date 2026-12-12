@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -49,6 +50,8 @@
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@next/playwright": "16.5.1",
+    "@playwright/test": "^1.66.0",
     "@react-email/ui": "^6.11.20",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
