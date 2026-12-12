@@ -1,22 +1,23 @@
-import Link from "next/link"
-import { cva, type VariantProps } from "class-variance-authority"
-import { ArrowLeftIcon, MailIcon, type LucideIcon } from "lucide-react"
+import Link from "next/link";
+import { cva, type VariantProps } from "class-variance-authority";
+import { ArrowLeftIcon, MailIcon, type LucideIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 import {
   Card,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   Item,
   ItemActions,
   ItemContent,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item"
+} from "@/components/ui/item";
+import { FieldDescription } from "./ui/field";
 
 /**
  * The card every auth screen sits in: compose AuthCardHeader, CardContent and
@@ -31,7 +32,7 @@ export function AuthCard({
       className={cn("w-full gap-6 [--card-spacing:--spacing(6)]", className)}
       {...props}
     />
-  )
+  );
 }
 
 const authCardIconVariants = cva(
@@ -45,8 +46,8 @@ const authCardIconVariants = cva(
       },
     },
     defaultVariants: { tone: "default" },
-  }
-)
+  },
+);
 
 /**
  * The centred icon, heading and description. Set `announce` when the card
@@ -63,10 +64,10 @@ export function AuthCardHeader({
 }: Omit<React.ComponentProps<typeof CardHeader>, "title"> &
   VariantProps<typeof authCardIconVariants> & {
     /** Left out on login and sign-up, where the brand mark sits above. */
-    icon?: LucideIcon
-    title: string
-    description: React.ReactNode
-    announce?: boolean
+    icon?: LucideIcon;
+    title: string;
+    description: React.ReactNode;
+    announce?: boolean;
   }) {
   return (
     <CardHeader
@@ -85,7 +86,7 @@ export function AuthCardHeader({
         {description}
       </CardDescription>
     </CardHeader>
-  )
+  );
 }
 
 /** The muted strip under the card for a secondary link or a hint. */
@@ -97,11 +98,11 @@ export function AuthCardFooter({
     <CardFooter
       className={cn(
         "justify-center gap-1 py-4 text-center text-muted-foreground",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 /** A link inside AuthCardFooter's text, such as "Sign up". */
@@ -113,28 +114,21 @@ export function AuthFooterLink({
     <Link
       className={cn(
         "font-medium text-foreground underline-offset-4 hover:underline",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 /** The terms line under the login and sign-up cards. */
 export function AuthTerms() {
   return (
-    <p className="text-center text-xs text-muted-foreground">
-      By continuing, you agree to our{" "}
-      <a href="#" className="underline underline-offset-4 hover:text-foreground">
-        Terms of Service
-      </a>{" "}
-      and{" "}
-      <a href="#" className="underline underline-offset-4 hover:text-foreground">
-        Privacy Policy
-      </a>
-      .
-    </p>
-  )
+    <FieldDescription className="text-center">
+      By continuing, you agree to our <a href="#">Terms of Service</a> and{" "}
+      <a href="#">Privacy Policy</a>.
+    </FieldDescription>
+  );
 }
 
 /** A quiet link back to the log in page, for the card footer. */
@@ -147,7 +141,7 @@ export function BackToLoginLink() {
       <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
       Back to log in
     </Link>
-  )
+  );
 }
 
 /** The address an email was sent to, with an optional action such as Change. */
@@ -155,8 +149,8 @@ export function AuthEmail({
   email,
   action,
 }: {
-  email: string
-  action?: React.ReactNode
+  email: string;
+  action?: React.ReactNode;
 }) {
   return (
     <Item variant="muted" size="sm" className="flex-nowrap py-1.5 pr-1.5">
@@ -168,7 +162,7 @@ export function AuthEmail({
       </ItemContent>
       {action && <ItemActions>{action}</ItemActions>}
     </Item>
-  )
+  );
 }
 
 /** A short line of supporting detail, such as when a link expires. */
@@ -186,5 +180,5 @@ export function AuthNote({
       <Icon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
-  )
+  );
 }
