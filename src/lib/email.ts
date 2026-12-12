@@ -9,10 +9,13 @@ type Email = {
   html: string;
 };
 
-// Resend's shared test sender only delivers to your own Resend account's
-// address. Set EMAIL_FROM to an address on a domain you've verified in Resend.
-const from =
-  process.env.EMAIL_FROM ?? `${siteConfig.name} <onboarding@resend.dev>`;
+// Send from a domain verified in Resend (the Vercel Resend integration sets
+// RESEND_EMAIL_DOMAIN). Without one, fall back to Resend's shared test
+// sender, which only delivers to your own Resend account's address.
+const domain = process.env.RESEND_EMAIL_DOMAIN;
+const from = domain
+  ? `${siteConfig.name} <noreply@${domain}>`
+  : `${siteConfig.name} <onboarding@resend.dev>`;
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)

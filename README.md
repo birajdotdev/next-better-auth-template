@@ -33,16 +33,16 @@ Next.js 16 (App Router, React 19, React Compiler) · Better Auth · Drizzle ORM 
    pnpm auth:secret   # prints a value for BETTER_AUTH_SECRET
    ```
 
-   | Variable                                    | Required   | Notes                                                                   |
-   | ------------------------------------------- | ---------- | ----------------------------------------------------------------------- |
-   | `DATABASE_URL`                              | Yes        | Pooled Postgres connection, used at runtime                             |
-   | `DATABASE_URL_UNPOOLED`                     | Yes        | Direct connection, used by drizzle-kit for migrations                   |
-   | `BETTER_AUTH_SECRET`                        | Yes        | At least 32 random characters                                           |
-   | `BETTER_AUTH_URL`                           | Yes        | The app's base URL, e.g. `http://localhost:3000`                        |
-   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/google`              |
-   | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | For GitHub | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/github`              |
-   | `RESEND_API_KEY`                            | Production | Without it, emails are logged to the console in development             |
-   | `EMAIL_FROM`                                | Production | Sender on a domain verified in Resend, e.g. `App <noreply@example.com>` |
+   | Variable                                    | Required   | Notes                                                                                                |
+   | ------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`                              | Yes        | Pooled Postgres connection, used at runtime                                                          |
+   | `DATABASE_URL_UNPOOLED`                     | Yes        | Direct connection, used by drizzle-kit for migrations                                                |
+   | `BETTER_AUTH_SECRET`                        | Yes        | At least 32 random characters                                                                        |
+   | `BETTER_AUTH_URL`                           | Yes        | The app's base URL, e.g. `http://localhost:3000`                                                     |
+   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | For Google | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/google`                                           |
+   | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | For GitHub | Callback URL: `<BETTER_AUTH_URL>/api/auth/callback/github`                                           |
+   | `RESEND_API_KEY`                            | Production | Without it, emails are logged to the console in development                                          |
+   | `RESEND_EMAIL_DOMAIN`                       | Production | Domain verified in Resend; emails come from `noreply@<domain>`. Set by the Vercel Resend integration |
 
 3. **Create the database tables:**
 
