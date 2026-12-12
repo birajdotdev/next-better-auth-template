@@ -11,12 +11,12 @@ A starter for Next.js 16 apps with complete authentication built on [Better Auth
 - **Account-enumeration safe** sign-up: a taken email gets the same response, and its owner is emailed instead
 - **Rate limiting** stored in Postgres, so it holds across serverless instances
 - **Route protection** in `src/proxy.ts`, with a real session check in `requireUser()` (`src/lib/auth/session.ts`)
-- **Transactional email** through Resend; without an API key, emails are printed to the server console in development
+- **Transactional email** through Resend, with templates built in [React Email](https://react.email) and a local preview server; without an API key, emails are printed to the server console in development
 - **Dashboard** with sidebar, charts and a data table, plus light and dark themes
 
 ## Stack
 
-Next.js 16 (App Router, React 19, React Compiler) · Better Auth · Drizzle ORM · Postgres (Neon works out of the box) · Resend · Tailwind CSS 4 · shadcn/ui · TanStack Form · Zod · pnpm
+Next.js 16 (App Router, React 19, React Compiler) · Better Auth · Drizzle ORM · Postgres (Neon works out of the box) · Resend · React Email · Tailwind CSS 4 · shadcn/ui · TanStack Form · Zod · pnpm
 
 ## Getting started
 
@@ -66,6 +66,7 @@ Next.js 16 (App Router, React 19, React Compiler) · Better Auth · Drizzle ORM 
 | `pnpm build`         | Production build                                                    |
 | `pnpm lint`          | Run ESLint                                                          |
 | `pnpm format`        | Format with Prettier                                                |
+| `pnpm email:dev`     | Preview the email templates at http://localhost:3001                |
 | `pnpm auth:generate` | Regenerate `src/lib/db/schema/auth.ts` from the Better Auth options |
 | `pnpm auth:secret`   | Generate a `BETTER_AUTH_SECRET`                                     |
 | `pnpm db:generate`   | Create a migration from schema changes                              |
@@ -80,11 +81,12 @@ src/
 │   ├── (auth)/            # login, signup, forgot/reset password, verify email
 │   ├── api/auth/[...all]/ # Better Auth route handler
 │   └── dashboard/         # protected dashboard and account settings
+├── emails/                # React Email templates; shared layout in _components/
 ├── components/            # app components; shadcn/ui primitives in ui/
 ├── lib/
 │   ├── auth/              # Better Auth options, server and client instances, session helpers
 │   ├── db/                # Drizzle client, schema and migrations
-│   ├── email.ts           # Resend wrapper and email templates
+│   ├── email.ts           # renders a template and sends it through Resend
 │   └── site.ts            # app name and description
 └── proxy.ts               # redirects for protected and auth pages
 ```
@@ -93,6 +95,7 @@ src/
 
 - **Branding:** change the app name and description in `src/lib/site.ts`, and the icons in `public/`.
 - **Auth options and plugins:** edit `src/lib/auth/options.ts`. If a plugin adds tables, run `pnpm auth:generate` and then `pnpm db:generate` to create a migration.
+- **Emails:** templates live in `src/emails/`, and the logo, colors and footer they share in `src/emails/_components/email-layout.tsx`. Its colors are hex copies of the theme in `globals.css`, because email clients don't support `oklch()` or CSS variables. Run `pnpm email:dev` to preview them; with the app running on port 3000 the logo loads too. To send a new email, add a template with `PreviewProps` and call `sendEmail({ to, subject, react })`.
 - **Your own tables:** add them under `src/lib/db/schema/` and export them from `schema/index.ts`. `demo.ts` is a placeholder you can delete.
 - **Social providers:** remove a provider from `socialProviders` in `options.ts` and its button in `src/components/social-auth-buttons.tsx` if you don't need it.
 

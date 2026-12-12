@@ -1,3 +1,5 @@
+import type { ReactElement } from "react";
+import { render } from "react-email";
 import { Resend } from "resend";
 
 import { siteConfig } from "@/lib/site";
@@ -5,8 +7,8 @@ import { siteConfig } from "@/lib/site";
 type Email = {
   to: string;
   subject: string;
-  text: string;
-  html: string;
+  /** A template from src/emails, rendered to both HTML and plain text. */
+  react: ReactElement;
 };
 
 // Send from a domain verified in Resend (the Vercel Resend integration sets
@@ -25,53 +27,22 @@ const resend = process.env.RESEND_API_KEY
  * Sends an email through Resend. Without RESEND_API_KEY it prints the email
  * to the server console instead, so auth flows still work locally.
  */
-export async function sendEmail(email: Email) {
+export async function sendEmail({ to, subject, react }: Email) {
+  const [html, text] = await Promise.all([
+    render(react),
+    render(react, { plainText: true }),
+  ]);
+
   if (!resend) {
     if (process.env.NODE_ENV === "production") {
       throw new Error("RESEND_API_KEY is not set, so the email can't be sent.");
     }
-    console.info(
-      `\n[email] To: ${email.to}\n[email] Subject: ${email.subject}\n${email.text}\n`
-    );
+    console.info(`\n[email] To: ${to}\n[email] Subject: ${subject}\n${text}\n`);
     return;
   }
 
-  const { error } = await resend.emails.send({ from, ...email });
+  const { error } = await resend.emails.send({ from, to, subject, html, text });
   if (error) {
-    throw new Error(`Could not send "${email.subject}": ${error.message}`);
+    throw new Error(`Could not send "${subject}": ${error.message}`);
   }
-}
-
-/**
- * A short email built around one link: a greeting, a line of intro, the
- * link, then a closing line. Returns both the plain-text and HTML bodies.
- */
-export function linkEmail({
-  name,
-  intro,
-  link,
-  outro,
-}: {
-  name: string;
-  intro: string;
-  link: { label: string; url: string };
-  outro: string;
-}): Pick<Email, "text" | "html"> {
-  return {
-    text: `Hi ${name},\n\n${intro}\n\n${link.url}\n\n${outro}`,
-    html: [
-      `<p>Hi ${escapeHtml(name)},</p>`,
-      `<p>${escapeHtml(intro)}</p>`,
-      `<p><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>`,
-      `<p>${escapeHtml(outro)}</p>`,
-    ].join(""),
-  };
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }

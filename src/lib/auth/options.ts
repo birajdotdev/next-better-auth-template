@@ -1,8 +1,14 @@
+import { createElement } from "react";
 import { after } from "next/server";
+import DeleteAccountEmail from "@/emails/delete-account";
+import ExistingAccountEmail from "@/emails/existing-account";
+import ResetPasswordEmail from "@/emails/reset-password";
+import VerifyEmail from "@/emails/verify-email";
 import type { BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 
-import { linkEmail, sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { siteConfig } from "@/lib/site";
 
 /**
  * Better Auth options shared by the runtime instance (server.ts) and the CLI
@@ -17,15 +23,8 @@ export const authOptions = {
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
         to: user.email,
-        subject: "Reset your password",
-        ...linkEmail({
-          name: user.name,
-          intro:
-            "Use this link to choose a new password. It expires in 1 hour.",
-          link: { label: "Reset your password", url },
-          outro:
-            "If you didn't ask to reset your password, you can ignore this email.",
-        }),
+        subject: `Reset your ${siteConfig.name} password`,
+        react: createElement(ResetPasswordEmail, { name: user.name, url }),
       });
     },
     // Someone who reset their password may have done it because the account
@@ -49,16 +48,11 @@ export const authOptions = {
 
       await sendEmail({
         to: user.email,
-        subject: "You already have an account",
-        ...linkEmail({
+        subject: `You already have an account with ${siteConfig.name}`,
+        react: createElement(ExistingAccountEmail, {
           name: user.name,
-          intro:
-            "Someone tried to create an account with this email address, but you already have one. Log in instead, or reset your password if you've forgotten it.",
-          link: {
-            label: "Log in",
-            url: `${process.env.BETTER_AUTH_URL}/login`,
-          },
-          outro: "If this wasn't you, you can ignore this email.",
+          loginUrl: `${process.env.BETTER_AUTH_URL}/login`,
+          resetUrl: `${process.env.BETTER_AUTH_URL}/forgot-password`,
         }),
       });
     },
@@ -74,13 +68,10 @@ export const authOptions = {
       url.searchParams.set("callbackURL", "/verify-email");
       await sendEmail({
         to: user.email,
-        subject: "Verify your email address",
-        ...linkEmail({
+        subject: `Verify your email for ${siteConfig.name}`,
+        react: createElement(VerifyEmail, {
           name: user.name,
-          intro:
-            "Confirm this is your email address to finish setting up your account. The link expires in 1 hour.",
-          link: { label: "Verify your email", url: url.toString() },
-          outro: "If you didn't create an account, you can ignore this email.",
+          url: url.toString(),
         }),
       });
     },
@@ -100,15 +91,8 @@ export const authOptions = {
       sendDeleteAccountVerification: async ({ user, url }) => {
         await sendEmail({
           to: user.email,
-          subject: "Confirm deleting your account",
-          ...linkEmail({
-            name: user.name,
-            intro:
-              "Use this link to permanently delete your account and everything in it. This can't be undone. The link expires in 1 hour.",
-            link: { label: "Delete my account", url },
-            outro:
-              "If you didn't ask to delete your account, ignore this email and consider changing your password.",
-          }),
+          subject: `Confirm deleting your ${siteConfig.name} account`,
+          react: createElement(DeleteAccountEmail, { name: user.name, url }),
         });
       },
       deleteTokenExpiresIn: 60 * 60,

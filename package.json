@@ -13,7 +13,8 @@
     "auth:generate": "auth generate --config src/lib/auth/cli.ts --output src/lib/db/schema/auth.ts -y",
     "auth:secret": "auth secret",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "email:dev": "node --env-file-if-exists=.env.local node_modules/react-email/dist/cli/index.mjs dev --dir src/emails --port 3001"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",
@@ -36,6 +37,7 @@
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-email": "^6.11.20",
     "recharts": "3.8.0",
     "resend": "^6.43.1",
     "server-only": "^0.0.1",
@@ -45,6 +47,7 @@
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@react-email/ui": "^6.11.20",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
