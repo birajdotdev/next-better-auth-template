@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -43,13 +43,14 @@ export type AccountSettingsData = {
 /**
  * Everything the account settings show. It is the user's own data, so
  * 'use cache: private' keeps it out of server caches and in this user's
- * browser only. The default profile's 5-minute stale time puts it in the
- * route's App Shell, so a link to the settings prefetches it and reopening
- * them reuses it. Changes call refreshAccountSettings() to drop it.
+ * browser only. Its 5-minute stale time puts it in the route's App Shell, so
+ * a link to the settings prefetches it and reopening them reuses it; keep it
+ * at 5 minutes or more. Changes call refreshAccountSettings() to drop it.
  */
 export async function getAccountSettings(): Promise<AccountSettingsData> {
   "use cache: private";
   cacheTag(ACCOUNT_SETTINGS_TAG);
+  cacheLife({ stale: 300 });
 
   const requestHeaders = await headers();
   const [session, accounts, sessions] = await Promise.all([

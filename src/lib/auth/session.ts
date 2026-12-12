@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cacheTag } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -28,10 +28,14 @@ export type CurrentUser = {
  * A cached result can be up to 5 minutes old in the browser, so Server
  * Actions and Route Handlers check the session themselves with
  * auth.api.getSession() instead of calling this.
+ *
+ * Keep `stale` at 5 minutes or more: below that the result drops out of the
+ * route's prefetched App Shell, and below 30 seconds out of prefetching.
  */
 export async function requireUser(): Promise<CurrentUser> {
   "use cache: private";
   cacheTag(CURRENT_USER_TAG);
+  cacheLife({ stale: 300 });
 
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
