@@ -31,7 +31,6 @@ export type AccountSettingsData = {
   /** Most recently active first. */
   sessions: {
     id: string;
-    token: string;
     userAgent: string | null;
     ipAddress: string | null;
     /** ISO date string. */
@@ -77,9 +76,8 @@ export async function getAccountSettings(): Promise<AccountSettingsData> {
     accounts: accounts.map(({ id, providerId }) => ({ id, providerId })),
     sessions: sessions
       .toSorted((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt))
-      .map(({ id, token, userAgent, ipAddress, updatedAt }) => ({
+      .map(({ id, userAgent, ipAddress, updatedAt }) => ({
         id,
-        token,
         userAgent: userAgent ?? null,
         ipAddress: ipAddress ?? null,
         lastActive: new Date(updatedAt).toISOString(),

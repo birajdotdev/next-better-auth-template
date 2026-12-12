@@ -22,11 +22,13 @@ import {
   SettingsPanelBody,
   SettingsPanelFooter,
 } from "@/components/account/settings-panel";
-import { refreshAccountSettings } from "@/app/dashboard/account/actions";
+import {
+  refreshAccountSettings,
+  signOutDevice,
+} from "@/app/dashboard/account/actions";
 
 export type DeviceSession = {
   id: string;
-  token: string;
   userAgent: string | null;
   ipAddress: string | null;
   /** ISO date string. */
@@ -47,7 +49,8 @@ export function SessionsSection({
   async function run(
     key: string,
     action: () => Promise<{ error: { message?: string } | null }>,
-    success: string
+    success: string,
+    { refresh = true }: { refresh?: boolean } = {}
   ) {
     setPending(key);
     const { error } = await action().catch(() => ({
@@ -59,7 +62,7 @@ export function SessionsSection({
       return;
     }
     toast.success(success);
-    await refreshAccountSettings();
+    if (refresh) await refreshAccountSettings();
   }
 
   return (
@@ -104,9 +107,10 @@ export function SessionsSection({
                       onClick={() =>
                         run(
                           session.id,
-                          () =>
-                            authClient.revokeSession({ token: session.token }),
-                          "Device signed out."
+                          () => signOutDevice(session.id),
+                          "Device signed out.",
+                          // The action refreshes the settings itself.
+                          { refresh: false }
                         )
                       }
                     >
