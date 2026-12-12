@@ -1,0 +1,14 @@
+dist
+node_modules
+.next
+build
+next-env.d.ts
+pnpm-lock.yaml
+src/lib/db/migrations
+
+# Installed agent skills and files that tools write
+.agents
+.claude
+skills-lock.json
+AGENTS.md
+CLAUDE.md
