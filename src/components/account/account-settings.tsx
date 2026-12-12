@@ -6,6 +6,7 @@ import {
   LinkIcon,
   LockIcon,
   MonitorSmartphoneIcon,
+  ShieldCheckIcon,
   Trash2Icon,
   UserRoundIcon,
 } from "lucide-react";
@@ -23,10 +24,12 @@ import {
   SettingsPanelSkeleton,
   type SectionId,
 } from "@/components/account/settings-panel";
+import { TwoFactorSection } from "@/components/account/two-factor-section";
 
 const SECTIONS = [
   { id: "profile", label: "Profile", Icon: UserRoundIcon },
   { id: "password", label: "Password", Icon: LockIcon },
+  { id: "two-factor", label: "Two-factor", Icon: ShieldCheckIcon },
   { id: "connections", label: "Connected accounts", Icon: LinkIcon },
   { id: "sessions", label: "Sessions", Icon: MonitorSmartphoneIcon },
   { id: "danger", label: "Delete account", Icon: Trash2Icon },
@@ -87,6 +90,17 @@ export function AccountSettings({
           <Resolved data={data}>
             {({ hasPassword, user }) => (
               <PasswordSection hasPassword={hasPassword} email={user.email} />
+            )}
+          </Resolved>
+        </Section>
+        <Section id="two-factor">
+          <Resolved data={data}>
+            {({ hasPassword, user, twoFactor }) => (
+              <TwoFactorSection
+                hasPassword={hasPassword}
+                email={user.email}
+                status={twoFactor}
+              />
             )}
           </Resolved>
         </Section>

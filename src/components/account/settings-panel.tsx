@@ -22,6 +22,11 @@ export const SECTION_COPY = {
     title: "Password",
     description: "Change the password you use to sign in with your email.",
   },
+  "two-factor": {
+    title: "Two-factor authentication",
+    description:
+      "Ask for a code as well as your password when you log in with your email.",
+  },
   connections: {
     title: "Connected accounts",
     description: "Sign in faster with an account you already use.",

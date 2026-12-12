@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 
-import { signIn } from "@/lib/auth/client";
+import { authClient, signIn } from "@/lib/auth/client";
 import { loginSchema } from "@/lib/validations/auth";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
@@ -31,6 +31,7 @@ import {
   AuthErrorAlert,
   SocialAuthButtons,
 } from "@/components/social-auth-buttons";
+import { TwoFactorForm } from "@/components/two-factor-form";
 
 import { Spinner } from "./ui/spinner";
 
@@ -45,6 +46,12 @@ export function LoginForm({
   const [showCallbackError, setShowCallbackError] = useState(true);
   // Set when the password was right but the email isn't verified yet.
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  // Set when the password was right and the account has 2FA on.
+  const [twoFactor, setTwoFactor] = useState<{
+    email: string;
+    methods: string[];
+    otpSent: boolean;
+  } | null>(null);
 
   // An error from an earlier attempt no longer applies.
   function clearErrors() {
@@ -67,10 +74,13 @@ export function LoginForm({
     onSubmit: async ({ value }) => {
       clearErrors();
       const email = value.email.trim();
-      const { error } = await signIn
+      const { data, error } = await signIn
         .email({ ...value, email })
         // A network failure throws instead of returning an error.
-        .catch(() => ({ error: { code: undefined, message: undefined } }));
+        .catch(() => ({
+          data: null,
+          error: { code: undefined, message: undefined },
+        }));
 
       // Better Auth has just emailed a fresh verification link.
       if (error?.code === "EMAIL_NOT_VERIFIED") {
@@ -82,10 +92,43 @@ export function LoginForm({
         return;
       }
 
+      // The password was right, but no session yet: a code comes next.
+      if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
+        // Sent by the twoFactor plugin, but missing from the client's types.
+        const { twoFactorMethods: methods = [] } = data as {
+          twoFactorMethods?: string[];
+        };
+        // With no authenticator app, the code comes by email: send it now.
+        const otpSent =
+          !methods.includes("totp") &&
+          (await authClient.twoFactor
+            .sendOtp()
+            .then(({ error }) => !error)
+            .catch(() => false));
+        setTwoFactor({ email, methods, otpSent });
+        return;
+      }
+
       router.push("/dashboard");
       router.refresh();
     },
   });
+
+  if (twoFactor) {
+    return (
+      <TwoFactorForm
+        className={className}
+        email={twoFactor.email}
+        methods={twoFactor.methods}
+        otpSent={twoFactor.otpSent}
+        onBack={() => {
+          setTwoFactor(null);
+          form.setFieldValue("password", "");
+        }}
+        {...props}
+      />
+    );
+  }
 
   if (unverifiedEmail) {
     return (

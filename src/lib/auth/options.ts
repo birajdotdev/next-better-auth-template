@@ -3,13 +3,17 @@ import { after } from "next/server";
 import DeleteAccountEmail from "@/emails/delete-account";
 import ExistingAccountEmail from "@/emails/existing-account";
 import ResetPasswordEmail from "@/emails/reset-password";
+import TwoFactorCodeEmail from "@/emails/two-factor-code";
 import VerifyEmail from "@/emails/verify-email";
 import type { BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
+import { twoFactor } from "better-auth/plugins";
 
 import { allowedHosts, appProtocol, appUrl, originFor } from "@/lib/app-url";
 import { sendEmail } from "@/lib/email";
 import { siteConfig } from "@/lib/site";
+
+import { TWO_FACTOR } from "./two-factor";
 
 /**
  * Better Auth options shared by the runtime instance (server.ts) and the CLI
@@ -146,6 +150,39 @@ export const authOptions = {
   onAPIError: {
     errorURL: "/login",
   },
-  // nextCookies must stay the last plugin so server actions can set cookies.
-  plugins: [nextCookies()],
+  plugins: [
+    // Two-factor authentication for email/password sign-in. Once it's on, a
+    // correct password returns { twoFactorRedirect, twoFactorMethods }
+    // instead of a session, and the session is created only after a code is
+    // verified. Google and GitHub sign-ins skip it: those providers run
+    // their own second step.
+    twoFactor({
+      // The account's name in authenticator apps.
+      issuer: siteConfig.name,
+      // Email codes: offered at sign-in to everyone with 2FA on, so they
+      // also work as a fallback for an authenticator app left at home.
+      otpOptions: {
+        sendOTP: async ({ user, otp }) => {
+          await sendEmail({
+            to: user.email,
+            subject: `${otp} is your ${siteConfig.name} sign-in code`,
+            react: createElement(TwoFactorCodeEmail, {
+              name: user.name,
+              code: otp,
+            }),
+          });
+        },
+        period: TWO_FACTOR.otpMinutes,
+        // Only a hash is kept, so a database leak doesn't expose live codes.
+        storeOTP: "hashed",
+      },
+      backupCodeOptions: {
+        amount: TWO_FACTOR.backupCodeCount,
+      },
+      // "Trust this device" skips the code on this browser for this long.
+      trustDeviceMaxAge: TWO_FACTOR.trustDeviceDays * 24 * 60 * 60,
+    }),
+    // nextCookies must stay the last plugin so server actions can set cookies.
+    nextCookies(),
+  ],
 } satisfies BetterAuthOptions;

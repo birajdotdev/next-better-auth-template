@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth/server";
+import { db } from "@/lib/db";
 
 export const ACCOUNT_SETTINGS_TAG = "account-settings";
 
@@ -18,6 +19,13 @@ export type AccountSettingsData = {
     createdAt: string;
   };
   hasPassword: boolean;
+  twoFactor: {
+    enabled: boolean;
+    /** Whether an authenticator app is set up and confirmed. */
+    authenticator: boolean;
+    /** Unused backup codes, or null with no authenticator app. */
+    backupCodesLeft: number | null;
+  };
   /** `id` is Better Auth's account id, which unlinkAccount takes. */
   accounts: { id: string; providerId: string }[];
   /** Most recently active first. */
@@ -52,6 +60,7 @@ export async function getAccountSettings(): Promise<AccountSettingsData> {
   if (!session || !accounts || !sessions) redirect("/login");
 
   const { user } = session;
+  const twoFactor = await getTwoFactorStatus(user.id, user.twoFactorEnabled);
   return {
     user: {
       name: user.name,
@@ -63,6 +72,7 @@ export async function getAccountSettings(): Promise<AccountSettingsData> {
     hasPassword: accounts.some(
       (account) => account.providerId === "credential"
     ),
+    twoFactor,
     accounts: accounts.map(({ id, providerId }) => ({ id, providerId })),
     sessions: sessions
       .toSorted((a, b) => +new Date(b.updatedAt) - +new Date(a.updatedAt))
@@ -74,5 +84,30 @@ export async function getAccountSettings(): Promise<AccountSettingsData> {
         lastActive: new Date(updatedAt).toISOString(),
       })),
     currentSessionId: session.session.id,
+  };
+}
+
+async function getTwoFactorStatus(
+  userId: string,
+  enabled: boolean | null | undefined
+): Promise<AccountSettingsData["twoFactor"]> {
+  const row = await db.query.twoFactor.findFirst({
+    where: { userId },
+    columns: { verified: true },
+  });
+  // A row that isn't verified is an authenticator setup left unfinished.
+  const authenticator = !!row && row.verified !== false;
+  if (!authenticator) {
+    return { enabled: !!enabled, authenticator, backupCodesLeft: null };
+  }
+
+  // Server-only: the codes are decrypted here and only their count leaves.
+  const { backupCodes } = await auth.api
+    .viewBackupCodes({ body: { userId } })
+    .catch(() => ({ backupCodes: null }));
+  return {
+    enabled: !!enabled,
+    authenticator,
+    backupCodesLeft: backupCodes?.length ?? null,
   };
 }
