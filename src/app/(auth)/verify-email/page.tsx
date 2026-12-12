@@ -9,7 +9,6 @@ import {
   AuthCardHeader,
   AuthFooterLink,
 } from "@/components/auth-card"
-import { Brand } from "@/components/brand"
 import { Button } from "@/components/ui/button"
 import { CardContent } from "@/components/ui/card"
 
@@ -20,14 +19,9 @@ export const metadata: Metadata = {
 
 export default function Page({ searchParams }: PageProps<"/verify-email">) {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-8">
-        <Brand className="self-center" />
-        <Suspense>
-          <Result searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense>
+      <Result searchParams={searchParams} />
+    </Suspense>
   )
 }
 

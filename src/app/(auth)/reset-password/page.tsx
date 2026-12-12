@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Brand } from "@/components/brand"
 import { ResetPasswordForm } from "@/components/reset-password-form"
 
 export const metadata: Metadata = {
@@ -13,14 +12,9 @@ export const metadata: Metadata = {
 
 export default function Page({ searchParams }: PageProps<"/reset-password">) {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-8">
-        <Brand className="self-center" />
-        <Suspense>
-          <Form searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense>
+      <Form searchParams={searchParams} />
+    </Suspense>
   )
 }
 
