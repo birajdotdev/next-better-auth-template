@@ -11,7 +11,7 @@ import { CURRENT_USER_TAG } from "@/lib/auth/session"
  * Call after changing the account through Better Auth's client. Expires the
  * cached settings and the cached user in the sidebar, and re-renders the
  * current route with fresh data. That also clears prefetched routes from the
- * client cache, so an old copy can't come back when the dialog is reopened.
+ * client cache, so an old copy can't come back on the next visit.
  */
 export async function refreshAccountSettings() {
   // Checked fresh, not through the cached requireUser().

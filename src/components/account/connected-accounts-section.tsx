@@ -71,8 +71,8 @@ export function ConnectedAccountsSection({
   async function connect(provider: ProviderId) {
     start(provider)
     // On success the client redirects to the provider, so stay pending.
-    // Coming back is a full page load, which shows the settings as a page
-    // open on this section: ?section= on success, ?error= on failure.
+    // Coming back is a full page load of the account page, scrolled to this
+    // section: ?section= on success, ?error= on failure.
     const { error } = await authClient
       .linkSocial({
         provider,
@@ -99,8 +99,7 @@ export function ConnectedAccountsSection({
       return
     }
     toast.success("Account disconnected.")
-    // Drop a leftover ?error= from the URL. Only the page can have one, so
-    // the dialog never navigates here.
+    // Drop a leftover ?error= from the URL.
     if (new URLSearchParams(window.location.search).has("error")) {
       router.replace(pathname)
     }

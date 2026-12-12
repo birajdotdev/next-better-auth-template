@@ -51,7 +51,6 @@ export function ProfileSection({
   createdAt,
   signInMethods,
   activeSessions,
-  children,
 }: {
   name: string
   email: string
@@ -61,8 +60,6 @@ export function ProfileSection({
   createdAt: string
   signInMethods: number
   activeSessions: number
-  /** Shown under the fields. */
-  children?: React.ReactNode
 }) {
   const form = useForm({
     defaultValues: { name },
@@ -176,7 +173,6 @@ export function ProfileSection({
             </FieldDescription>
           </Field>
         </FieldGroup>
-        {children}
       </SettingsPanelBody>
       <SettingsPanelFooter>
         <form.Subscribe

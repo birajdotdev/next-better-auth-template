@@ -9,7 +9,6 @@ import { requireUser } from "@/lib/auth/session"
 // once. Only <CurrentUser> waits for the session.
 export default function DashboardLayout({
   children,
-  modal,
 }: LayoutProps<"/dashboard">) {
   return (
     <SidebarProvider
@@ -29,8 +28,6 @@ export default function DashboardLayout({
         }
       />
       <SidebarInset>{children}</SidebarInset>
-      {/* The account settings dialog, when open. See @modal/(.)account. */}
-      {modal}
     </SidebarProvider>
   )
 }

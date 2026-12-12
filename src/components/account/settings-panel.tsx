@@ -1,8 +1,15 @@
 import { cn } from "@/lib/utils"
+import {
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 
-// One section of the account settings: a scrolling body under the section's
-// title, and an optional footer that stays put for the section's actions.
+// The inside of one section's card on the account page: the section's title
+// and description over its content, and an optional footer for its actions.
 
 // Shared by each section and its loading state, so the heading doesn't move
 // when the data arrives.
@@ -55,22 +62,14 @@ export function SettingsPanelBody({
   description: React.ReactNode
 }) {
   return (
-    <div
-      className={cn(
-        // In the dialog a breadcrumb header sits above the body, so it needs
-        // no top padding of its own there.
-        "flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-5 md:p-6 md:group-data-[layout=dialog]/account-settings:pt-0",
-        className
-      )}
-      {...props}
-    >
-      <div className="flex flex-col gap-1">
-        <h2 className="font-heading text-base leading-snug font-medium">
-          {title}
-        </h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-      {children}
+    <div className={cn("flex flex-col gap-6 py-6", className)} {...props}>
+      <CardHeader>
+        <CardTitle>
+          <h3>{title}</h3>
+        </CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">{children}</CardContent>
     </div>
   )
 }
@@ -80,9 +79,9 @@ export function SettingsPanelFooter({
   ...props
 }: React.ComponentProps<"div">) {
   return (
-    <div
+    <CardFooter
       className={cn(
-        "flex shrink-0 flex-col-reverse gap-2 border-t bg-muted/50 p-4 md:flex-row md:items-center md:justify-end md:px-6",
+        "flex-col-reverse gap-2 py-4 md:flex-row md:justify-end",
         className
       )}
       {...props}
